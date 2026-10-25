@@ -1029,7 +1029,17 @@ function loadSemestersForSchoolYear() {
 }
 
 function getSectionYearLabel(yearLevel) {
-  const year = parseInt(yearLevel, 10);
+  const rawValue = String(yearLevel ?? "").trim();
+
+  if (!rawValue) {
+    return "N/A";
+  }
+
+  if (!/^-?\d+(?:\.\d+)?$/.test(rawValue)) {
+    return rawValue;
+  }
+
+  const year = parseInt(rawValue, 10);
   if (year === 1) return "1st Year";
   if (year === 2) return "2nd Year";
   if (year === 3) return "3rd Year";
@@ -1813,7 +1823,7 @@ function updateFacultyLoadValues(facultyId) {
 
         const statusCell = row.querySelector(".faculty-load-status");
         if (statusCell) {
-          statusCell.innerHTML = `<span class="badge ${loadStatusData.badge}">${loadStatusData.status}</span>`;
+          statusCell.innerHTML = `<span class="badge ${loadStatusData.badge}">${loadStatusData.status}</span>`; 
         }
       }
     })
@@ -1893,9 +1903,7 @@ function initAcademicsManagementBindings() {
 
       const saveButton = document.getElementById("saveSectionBtn");
       const sectionCode = document.getElementById("sectionCode").value.trim();
-      const gradeLevel = document
-        .getElementById("sectionGradeLevel")
-        .value.trim();
+      const gradeLevel = document.getElementById("sectionGradeLevel").value.trim();
       const programId = document.getElementById("sectionProgram").value;
       const schoolYearId = document.getElementById("sectionSchoolYear").value;
       const semesterId = document.getElementById("sectionSemester").value;
@@ -1911,21 +1919,11 @@ function initAcademicsManagementBindings() {
         return;
       }
 
-      const parsedGradeLevel = parseInt(gradeLevel, 10);
-      if (
-        Number.isNaN(parsedGradeLevel) ||
-        parsedGradeLevel < 1 ||
-        parsedGradeLevel > 4
-      ) {
-        alert("Grade level must be between 1 and 4");
-        return;
-      }
-
       saveButton.disabled = true;
 
       const formData = new FormData();
       formData.append("section_code", sectionCode);
-      formData.append("grade_level", parsedGradeLevel.toString());
+      formData.append("grade_level", gradeLevel);
       formData.append("program_id", programId);
       formData.append("school_year_id", schoolYearId);
       formData.append("semester_id", semesterId);
