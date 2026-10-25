@@ -411,7 +411,7 @@ function initFacultyManagementPage() {
 
         const weeklyBody = document.getElementById('fmShiftWeeklyBody');
         if (weeklyBody) {
-            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const days = [ 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
             const weeklySchedule = scheduleData.weekly_schedule || {};
             const hasWeeklyRows = Object.keys(weeklySchedule).length > 0;
 
