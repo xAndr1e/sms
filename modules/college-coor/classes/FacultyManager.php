@@ -10,7 +10,7 @@ class FacultyManager {
             f.id,
             f.faculty_code,
             CONCAT(f.first_name, ' ', f.last_name) AS faculty_name,
-            f.department,
+            COALESCE(d.department_name, f.department, 'Department not assigned') AS department,
             (SELECT COUNT(DISTINCT sf.section_id)
              FROM cc_section_faculty sf
              INNER JOIN rgr_school_years sy ON sf.school_year_id = sy.id AND sy.is_active = 1
@@ -32,6 +32,8 @@ class FacultyManager {
                 ELSE 'Underloaded'
             END AS load_status
         FROM cc_faculty f
+        INNER JOIN em_employees e ON e.employee_id = f.employee_id
+        LEFT JOIN em_departments d ON d.department_id = e.department_id
         LEFT JOIN (
             SELECT 
                 fl.faculty_id,
@@ -55,7 +57,7 @@ class FacultyManager {
             f.id,
             f.faculty_code,
             CONCAT(f.first_name, ' ', f.last_name) AS faculty_name,
-            f.department,
+            COALESCE(d.department_name, f.department, 'Department not assigned') AS department,
             (SELECT COUNT(DISTINCT sf.section_id)
              FROM cc_section_faculty sf
              INNER JOIN rgr_school_years sy ON sf.school_year_id = sy.id AND sy.is_active = 1
@@ -77,6 +79,8 @@ class FacultyManager {
                 ELSE 'Underloaded'
             END AS load_status
         FROM cc_faculty f
+        INNER JOIN em_employees e ON e.employee_id = f.employee_id
+        LEFT JOIN em_departments d ON d.department_id = e.department_id
         LEFT JOIN (
             SELECT 
                 fl.faculty_id,
