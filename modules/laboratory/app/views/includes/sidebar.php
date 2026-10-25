@@ -8,9 +8,9 @@
     </div>
 
     <div class="sidebar-header">
-        <div class="user-avatar">UA</div>
-        <h1>Username</h1>
-        <p class="user-id">SAMPLEID123456789</p>
+        <div class="user-avatar">J</div>
+        <h1>Justin</h1>
+        <p class="user-id">ID1017</p>
     </div>
 
     <h2>Laboratory</h2>
@@ -331,7 +331,7 @@
 
 
 
-        <div><a href="" class="menu-link">Users</a></div>
+        <!-- <div><a href="" class="menu-link">Users</a></div> -->
         <a href="<?= BASE_URL ?>/schedule" class="dropdown-item menu-link small fw-light <?php echo CURRENT_URI == 'schedule' ? "active" :  "" ?>">Schedule</a>
 
 

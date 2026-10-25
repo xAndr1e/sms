@@ -47,7 +47,7 @@ class ItLab1InventoryController
 
         $rows = $inventory->getInactive();
 
-        require_once __DIR__ . '/../views/inventories/it-lab/lab1/lab1Inactive.php';
+        require_once __DIR__ . '/../views/inventories/it-lab/lab1/lab1Invnactive.php';
     }
 
     // Deactivate a record
