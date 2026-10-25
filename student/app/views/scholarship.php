@@ -10,11 +10,11 @@
         <div class="schp-summary-row">
             <div class="schp-card schp-student-card">
                 <div class="schp-student-info">
-                    <div class="schp-student-id"><?= htmlspecialchars($studentNumber) ?></div>
-                    <div class="schp-student-name"><?= htmlspecialchars($fullName) ?></div>
+                    <div class="schp-student-id"><?= htmlspecialchars((string) $studentNumber) ?></div>
+                    <div class="schp-student-name"><?= htmlspecialchars((string) $fullName) ?></div>
                     <div class="schp-student-meta">
-                        <?= htmlspecialchars($yearLevel) ?> | <?= htmlspecialchars($courseName) ?><br>
-                        <?= htmlspecialchars($syLabel) ?> <?= htmlspecialchars($semLabel) ?>
+                        <?= htmlspecialchars((string) $yearLevel) ?> | <?= htmlspecialchars((string) $courseName) ?><br>
+                        <?= htmlspecialchars((string) $syLabel) ?> <?= htmlspecialchars((string) $semLabel) ?>
                     </div>
                 </div>
                 <div class="schp-card-icon">
@@ -23,7 +23,7 @@
             </div>
 
             <div class="schp-card schp-grant-card">
-                <div class="schp-grant-label"><?= htmlspecialchars($scholarshipName) ?></div>
+                <div class="schp-grant-label"><?= htmlspecialchars((string) $scholarshipName) ?></div>
                 <div class="schp-grant-amount-label">Total Amount</div>
                 <div class="schp-grant-amount">
                     ₱<?= number_format((float) $totalAmount, 2) ?>
@@ -54,10 +54,10 @@
                     <?php else: ?>
                         <?php foreach ($transactions as $row): ?>
                             <tr>
-                                <td><?= htmlspecialchars($row['date'] ?? '') ?></td>
-                                <td><?= htmlspecialchars($row['particular'] ?? '') ?></td>
-                                <td>₱<?= number_format((float) ($row['amount'] ?? 0), 2) ?></td>
-                                <td><?= htmlspecialchars($row['remarks'] ?? '') ?></td>
+                                <td><?= !empty($row['applied_at']) ? htmlspecialchars(date('M d, Y', strtotime($row['applied_at']))) : '' ?></td>
+                                <td><?= htmlspecialchars((string) ($row['scholarship_name'] ?? '')) ?></td>
+                                <td>₱<?= number_format((float) ($row['award_amount'] ?? 0), 2) ?></td>
+                                <td><?= htmlspecialchars((string) ($row['status'] ?? '')) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -67,7 +67,6 @@
     </div>
 </div>
 
-<script src="<?= BASE_URL ?>/js/scholarship.js"></script>
-<script> const BASE_URL = "<?php echo BASE_URL ?>" </script>
 <link rel="stylesheet" href="<?= BASE_URL ?>/css/scholarship.css">
+<script> const BASE_URL = "<?php echo BASE_URL ?>" </script>
 <?php include __DIR__ . '/partials/footer.php'; ?>

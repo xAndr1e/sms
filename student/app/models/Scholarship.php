@@ -2,15 +2,14 @@
 
 namespace App\Models;
 
- use App\Core\Model;
- use PDO;
+use App\Core\Model;
+use PDO;
 
- class Scholarship extends Model
- {
-
-    public $tableName = 'gd_scholarships'; 
+class Scholarship extends Model
+{
+    public $tableName = 'gd_scholarships';
     public $primaryKey = 'scholarship_id';
-  
+
     public function getScholarshipById($scholarshipId)
     {
         $sql = "SELECT * FROM {$this->tableName} WHERE scholarship_id = :scholarship_id";
@@ -19,22 +18,64 @@ namespace App\Models;
         $stmt->execute();
         return $stmt->fetch(\PDO::FETCH_ASSOC);
     }
-    
+
     public static function __callStatic($name, $arguments)
     {
-                $instance = new self();     
-                return $instance->$name(...$arguments);
+        $instance = new self();
+        return $instance->$name(...$arguments);
     }
+
+    /**
+     * All of a student's scholarship records, with the type's name and fixed
+     * amount joined in (name/amount live on gd_scholarship_types, not here).
+     */
     public function getScholarshipsByStudentNumber($studentNumber)
     {
-        $sql = "SELECT * FROM {$this->tableName}
-                WHERE student_number = :student_number
-                ORDER BY applied_at DESC";
+        $sql = "SELECT
+                    s.scholarship_id,
+                    s.application_number,
+                    s.status,
+                    s.applied_at,
+                    s.reviewed_at,
+                    t.type_name AS scholarship_name,
+                    t.fixed_amount AS award_amount
+                FROM {$this->tableName} s
+                JOIN gd_scholarship_types t ON t.scholarship_type_id = s.scholarship_type_id
+                WHERE s.student_number = :student_number
+                ORDER BY s.applied_at DESC";
+
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindParam(':student_number', $studentNumber, \PDO::PARAM_STR);
         $stmt->execute();
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
+
+    /**
+     * The student's currently activated scholarship (status = 'Active'), or false.
+     */
+    public function getActiveScholarshipByStudentNumber($studentNumber)
+    {
+        $sql = "SELECT
+                    s.scholarship_id,
+                    s.application_number,
+                    s.status,
+                    s.applied_at,
+                    s.reviewed_at,
+                    t.type_name AS scholarship_name,
+                    t.fixed_amount AS award_amount
+                FROM {$this->tableName} s
+                JOIN gd_scholarship_types t ON t.scholarship_type_id = s.scholarship_type_id
+                WHERE s.student_number = :student_number
+                  AND s.status = 'Active'
+                ORDER BY s.applied_at DESC
+                LIMIT 1";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindParam(':student_number', $studentNumber, \PDO::PARAM_STR);
+        $stmt->execute();
+        return $stmt->fetch(\PDO::FETCH_ASSOC);
+    }
+
     public function getApplications($limit, $offset)
     {
         $sql = "SELECT
@@ -62,11 +103,12 @@ namespace App\Models;
     }
 
     public function countApplications()
-        {
-            $sql = "SELECT COUNT(*) FROM {$this->tableName}";
-            return (int) $this->pdo->query($sql)->fetchColumn();
-        }
-        public function getActiveTypes()
+    {
+        $sql = "SELECT COUNT(*) FROM {$this->tableName}";
+        return (int) $this->pdo->query($sql)->fetchColumn();
+    }
+
+    public function getActiveTypes()
     {
         $sql = "SELECT * FROM gd_scholarship_types
                 WHERE status = 'Active'
@@ -93,7 +135,7 @@ namespace App\Models;
         $stmt->execute();
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
-    
+
     public function createApplication($studentNumber, $scholarshipTypeId, $attachmentPath, $attachmentName)
     {
         $year = date('Y');
@@ -140,4 +182,4 @@ namespace App\Models;
         $stmt->execute();
         return (int) $stmt->fetchColumn() > 0;
     }
-    }
+}
