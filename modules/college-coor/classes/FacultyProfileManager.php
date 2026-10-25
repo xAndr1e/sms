@@ -593,78 +593,43 @@ class FacultyProfileManager {
         $faculty['documents'] = $documents;
         return $faculty;
     }
-
     public function getFacultyShiftScheduleByEmployeeId($employeeId) {
-        $assignmentSql = "SELECT 
+        $weekStart = date('Y-m-d', strtotime('monday this week'));
+
+        $sql = "SELECT
                     e.employee_id,
                     CONCAT_WS(' ', e.first_name, e.middle_name, e.last_name) AS faculty_name,
                     d.department_name AS department,
-                    aes.shift_id,
+                    aes.employee_shift_id,
+                    aes.weekday,
                     aes.effective_from,
                     aes.effective_to,
                     aes.is_active,
                     COALESCE(ts.shift_name, 'Custom Shift') AS shift_name,
-                    COALESCE(ts.start_time, aes.start_time) AS shift_start_time,
-                    COALESCE(ts.end_time, aes.end_time) AS shift_end_time,
                     COALESCE(ts.break_duration, 0) AS break_duration,
-                    ts.description,
-                    ts.include_saturday,
-                    aes.start_time,
-                    aes.end_time,
+                    COALESCE(aes.start_time, ts.start_time) AS start_time,
+                    COALESCE(aes.end_time, ts.end_time) AS end_time,
                     aes.break_start,
                     aes.break_end
-                FROM em_employees e
-                LEFT JOIN cc_faculty cf ON cf.employee_id = e.employee_id
+                FROM ta_employee_shifts aes
+                INNER JOIN em_employees e ON e.employee_id = aes.employee_id
                 LEFT JOIN em_departments d ON d.department_id = e.department_id
-                LEFT JOIN ta_employee_shifts aes ON aes.employee_id = e.employee_id
                 LEFT JOIN ta_shifts ts ON ts.shift_id = aes.shift_id
-                WHERE e.employee_id = :employee_id
+                WHERE aes.employee_id = :employee_id
                   AND aes.is_active = 1
-                  AND aes.effective_from <= CURDATE()
-                  AND (aes.effective_to IS NULL OR aes.effective_to >= CURDATE())
-                ORDER BY aes.effective_from DESC, aes.shift_id DESC
-                LIMIT 1";
+                  AND aes.effective_to >= :week_start
+                ORDER BY aes.effective_from ASC, aes.employee_shift_id DESC";
 
-        $assignmentStmt = $this->conn->prepare($assignmentSql);
-        $assignmentStmt->bindParam(':employee_id', $employeeId, PDO::PARAM_INT);
-        $assignmentStmt->execute();
-        $assignment = $assignmentStmt->fetch(PDO::FETCH_ASSOC);
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindParam(':employee_id', $employeeId, PDO::PARAM_INT);
+        $stmt->bindParam(':week_start', $weekStart);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        if (!$assignment || empty($assignment['shift_id'])) {
+        if (empty($rows)) {
             return null;
         }
 
-        $shiftId = (int)$assignment['shift_id'];
-        $weeklySql = "SELECT 
-                        aes.weekday,
-                        aes.start_time,
-                        aes.end_time,
-                        aes.break_start,
-                        aes.break_end,
-                        aes.effective_from,
-                        aes.effective_to,
-                        aes.is_active
-                    FROM ta_employee_shifts aes
-                    WHERE aes.employee_id = :employee_id
-                      AND aes.is_active = 1
-                      AND aes.effective_from <= CURDATE()
-                      AND (aes.effective_to IS NULL OR aes.effective_to >= CURDATE())
-                    ORDER BY CASE aes.weekday
-                        WHEN 1 THEN 1
-                        WHEN 2 THEN 2
-                        WHEN 3 THEN 3
-                        WHEN 4 THEN 4
-                        WHEN 5 THEN 5
-                        WHEN 6 THEN 6
-                        ELSE 7
-                    END ASC";
-
-        $weekStmt = $this->conn->prepare($weeklySql);
-        $weekStmt->bindParam(':employee_id', $employeeId, PDO::PARAM_INT);
-        $weekStmt->execute();
-        $weeklyRows = $weekStmt->fetchAll(PDO::FETCH_ASSOC);
-
-        $weeklySchedule = [];
         $dayNames = [
             1 => 'Monday',
             2 => 'Tuesday',
@@ -674,35 +639,47 @@ class FacultyProfileManager {
             6 => 'Saturday',
         ];
 
-        foreach ($weeklyRows as $row) {
-            $dayCode = isset($row['weekday']) ? (int)$row['weekday'] : 0;
-            $day = $dayNames[$dayCode] ?? null;
-            if ($day === null) {
-                continue;
+        $weeklySchedule = [];
+        $minFrom = null;
+        $maxTo = null;
+
+        foreach ($rows as $row) {
+            if ($minFrom === null || $row['effective_from'] < $minFrom) {
+                $minFrom = $row['effective_from'];
+            }
+            if ($maxTo === null || $row['effective_to'] > $maxTo) {
+                $maxTo = $row['effective_to'];
+            }
+
+            $day = $dayNames[(int)$row['weekday']] ?? null;
+            if ($day === null || isset($weeklySchedule[$day])) {
+                continue; // pinakamalapit na petsa lang bawat araw
             }
 
             $weeklySchedule[$day] = [
-                'weekday' => $day,
-                'start_time' => $row['start_time'] ?? '--',
+                'weekday'     => $day,
+                'start_time'  => $row['start_time']  ?? '--',
                 'break_start' => $row['break_start'] ?? '--',
-                'break_end' => $row['break_end'] ?? '--',
-                'end_time' => $row['end_time'] ?? '--',
-                'is_active' => (int)($row['is_active'] ?? 0),
+                'break_end'   => $row['break_end']   ?? '--',
+                'end_time'    => $row['end_time']    ?? '--',
+                'is_active'   => 1,
             ];
         }
 
+        $first = $rows[0];
+
         return [
-            'employee_id' => (int)($assignment['employee_id'] ?? $employeeId),
-            'faculty_name' => preg_replace('/\s+/', ' ', trim((string)($assignment['faculty_name'] ?? ''))) ?: 'N/A',
-            'department' => $assignment['department'] ?? 'Not provided',
-            'shift_name' => $assignment['shift_name'] ?? 'N/A',
-            'shift_start_time' => $assignment['shift_start_time'] ?? '--',
-            'shift_end_time' => $assignment['shift_end_time'] ?? '--',
-            'break_duration' => $assignment['break_duration'] ?? '--',
-            'effective_from' => $assignment['effective_from'] ?? '--',
-            'effective_to' => $assignment['effective_to'] ?? 'Ongoing',
-            'status' => ((int)($assignment['is_active'] ?? 0) === 1) ? 'Active' : 'Inactive',
-            'weekly_schedule' => $weeklySchedule,
+            'employee_id'      => (int)$first['employee_id'],
+            'faculty_name'     => preg_replace('/\s+/', ' ', trim((string)$first['faculty_name'])) ?: 'N/A',
+            'department'       => $first['department'] ?? 'Not provided',
+            'shift_name'       => $first['shift_name'] ?? 'N/A',
+            'shift_start_time' => $first['start_time'] ?? '--',
+            'shift_end_time'   => $first['end_time'] ?? '--',
+            'break_duration'   => $first['break_duration'] ?? '--',
+            'effective_from'   => $minFrom,
+            'effective_to'     => $maxTo,
+            'status'           => 'Active',
+            'weekly_schedule'  => $weeklySchedule,
             'weekly_schedule_available' => !empty($weeklySchedule),
         ];
     }
