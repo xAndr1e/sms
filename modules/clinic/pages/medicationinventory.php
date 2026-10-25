@@ -80,7 +80,7 @@ $filters = [
     <!-- Add / Edit form -->
     <div class="student-info">
         <h2 id="formTitle">Add medicine</h2>
-        <form method="post" id="medForm">
+        <form method="post" id="medForm" data-spa-form>
             <input type="hidden" name="action" value="save">
             <input type="hidden" name="medication_id" id="medication_id" value="">
 
@@ -159,7 +159,7 @@ $filters = [
     </div>
 
     <!-- Search and filter -->
-    <form method="get" class="form-group">
+    <form method="get" class="form-group" data-spa-form>
         <?php foreach ($_GET as $key => $value): if (!in_array($key, ['q', 'status', 'p'], true)): ?>
             <input type="hidden" name="<?= htmlspecialchars($key) ?>" value="<?= htmlspecialchars($value) ?>">
         <?php endif; endforeach; ?>
@@ -167,7 +167,7 @@ $filters = [
         <div class="search-container">
             <input type="text" class="search-input" name="q" id="q"
                    value="<?= htmlspecialchars($search) ?>" placeholder="Name, generic name, or category">
-        20    <select class="search-select" name="status" style="flex:1;">
+            <select class="search-select" name="status" style="flex:1;">
                 <?php foreach ($filters as $value => $label): ?>
                     <option value="<?= $value ?>" <?= $filter === $value ? 'selected' : '' ?>><?= $label ?></option>
                 <?php endforeach; ?>
@@ -215,7 +215,7 @@ $filters = [
                     <td class="action-cell">
                         <button type="button" class="btn-edit"
                                 data-item="<?= htmlspecialchars(json_encode($row), ENT_QUOTES) ?>">Edit</button>
-                        <form method="post" onsubmit="return confirm('Remove this medicine from inventory?');">
+                        <form method="post" data-spa-form onsubmit="return confirm('Remove this medicine from inventory?');">
                             <input type="hidden" name="action" value="archive">
                             <input type="hidden" name="medication_id" value="<?= (int) $row['medication_id'] ?>">
                             <button type="submit" class="btn-delete">Remove</button>

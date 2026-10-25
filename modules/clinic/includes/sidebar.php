@@ -1,6 +1,6 @@
 <?php
 include_once __DIR__ . '/../../../auth/session.php';
-include __DIR__ . '/../classes/Employee.php';
+include_once __DIR__ . '/../classes/Employee.php';
 $employeeClass = new Employee();
 
 ?>
@@ -18,9 +18,7 @@ $employeeClass = new Employee();
                         <span>Notifications</span>
                         <button class="mark-all-read">Mark all as read</button>
                     </div>
-                    <ul class="notif-list">
-                        <li class="notif-item">
-                        </li>
+                    <ul class="notif-list"></ul>
                     <div class="dropdown-footer">
                         <a href="#">View all notifications</a>
                     </div>

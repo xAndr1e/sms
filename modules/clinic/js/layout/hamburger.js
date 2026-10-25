@@ -58,15 +58,14 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     // Close sidebar when clicking menu links on mobile
-    const menuLinks = document.querySelectorAll('.sidebar .menu-link');
-    menuLinks.forEach(link => {
-        link.addEventListener('click', function() {
-            if (isMobile()) {
-                sidebar.classList.remove('active');
-                overlay.classList.remove('active');
-                hamburger.classList.remove('active');
-            }
-        });
+    // (delegated: gumagana rin sa active link at kahit nagbago ang class)
+    sidebar?.addEventListener('click', function(e) {
+        if (!e.target.closest('a[data-page]')) return;
+        if (isMobile()) {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+            hamburger?.classList.remove('active');
+        }
     });
     
     // Handle window resize

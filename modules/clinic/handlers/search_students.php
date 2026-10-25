@@ -18,28 +18,16 @@ try {
     $search = trim((string) ($_GET['search'] ?? ''));
     $page   = isset($_GET['page']) && is_numeric($_GET['page']) ? (int) $_GET['page'] : 1;
 
-    $all = (new Student())->getAllStudents();
-
-    if ($search !== '') {
-        $q = strtolower($search);
-        $all = array_values(array_filter($all, function ($s) use ($q) {
-            foreach (['student_number', 'first_name', 'last_name', 'course', 'email'] as $k) {
-                if (strpos(strtolower((string) ($s[$k] ?? '')), $q) !== false) {
-                    return true;
-                }
-            }
-            return false;
-        }));
-    }
+    $studentModel = new Student();
 
     $perPage    = 10;
-    $total      = count($all);
+    $total      = $studentModel->countSearch($search);   // SQL COUNT, hindi PHP count()
     $totalPages = max(1, (int) ceil($total / $perPage));
     $page       = max(1, min($page, $totalPages));
     $offset     = ($page - 1) * $perPage;
 
     jsonOut([
-        'students'      => array_slice($all, $offset, $perPage),
+        'students'      => $studentModel->search($search, $perPage, $offset),
         'currentPage'   => $page,
         'totalPages'    => $totalPages,
         'start'         => $total > 0 ? $offset + 1 : 0,

@@ -457,6 +457,8 @@ $alertSignature = "e{$cExpired}-o{$cOut}-l{$cLow}-x{$cExpiring}";
         toast.querySelector('span').textContent = summary;
         toast.addEventListener('click', function () { window.location.href = '?page=medicationinventory'; });
         document.body.appendChild(toast);
+        // Tanggalin ang toast kapag lumipat na ng ibang module
+        if (window.__pageAbort) window.__pageAbort.signal.addEventListener('abort', function () { toast.remove(); });
         setTimeout(function () {
             toast.classList.add('hide');
             setTimeout(function () { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 450);

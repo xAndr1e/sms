@@ -29,7 +29,8 @@ class Page {
         'clinic-operations'    => ['ClinicVisitAndConsultation'],
         'inventory-management' => ['MedicationInventory'],
         'incident-management'  => ['IncidentAndEmergencyManagement'],
-        'requests-and-reports' => ['ReportSubmission', 'ConcernSubmission', 'ApprovalSubmission']
+        // Dapat kapareho ng actual na file name sa /pages (may hyphen): report-submission.php, etc.
+        'requests-and-reports' => ['report-submission', 'concern-submission', 'approval-submission']
     ];
 
     public function __construct($pagesDir = null) {

@@ -117,10 +117,68 @@ class Student {
         ] : false;
     }
 
+    // BABALA: kinukuha nito ang LAHAT ng estudyante. Huwag gamitin sa page render / dropdown
+    // kapag malaki ang enrollment table (nagpapabagal ng buong clinic). Gamitin ang
+    // countAll(), search(), countSearch() o getFirst() sa ibaba.
     public function getAllStudents() {
         $sql  = $this->baseSelect() . " WHERE " . $this->activeFilter() . " ORDER BY s.student_number ASC";
         $stmt = $this->conn->query($sql);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** Bilang ng lahat ng active/enrolled na estudyante (COUNT lang, walang rows na kinukuha). */
+    public function countAll(): int {
+        $sql = "SELECT COUNT(*)
+                FROM enr_students s
+                INNER JOIN enr_applicants a ON a.applicant_id = s.applicant_id
+                WHERE " . $this->activeFilter();
+        return (int) $this->conn->query($sql)->fetchColumn();
+    }
+
+    /** Pang-limit na listahan para sa dropdown (hindi ang buong table). */
+    public function getFirst(int $limit = 300): array {
+        $limit = max(1, min($limit, 1000));
+        $sql   = $this->baseSelect() . " WHERE " . $this->activeFilter()
+               . " ORDER BY s.student_number ASC LIMIT " . $limit;
+        return $this->conn->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** WHERE (sa labas ng base query) para sa paghahanap. Tugma sa dating PHP substring search. */
+    private function searchClause(string $term): array {
+        $term = trim($term);
+        if ($term === '') return ['', []];
+
+        $like   = '%' . addcslashes($term, '%_\\') . '%';
+        $fields = ['student_number', 'first_name', 'last_name', 'course', 'email'];
+        $parts  = [];
+        $params = [];
+        foreach ($fields as $i => $f) {
+            $parts[]            = "t.$f LIKE :q$i";
+            $params[":q$i"]     = $like;
+        }
+        return [' WHERE (' . implode(' OR ', $parts) . ')', $params];
+    }
+
+    /** Naka-pages na paghahanap (SQL LIMIT/OFFSET, hindi PHP array_slice). */
+    public function search(string $term, int $limit, int $offset): array {
+        [$where, $params] = $this->searchClause($term);
+        $sql = "SELECT t.* FROM (" . $this->baseSelect() . " WHERE " . $this->activeFilter() . ") t"
+             . $where . " ORDER BY t.student_number ASC LIMIT :lim OFFSET :off";
+        $stmt = $this->conn->prepare($sql);
+        foreach ($params as $k => $v) $stmt->bindValue($k, $v);
+        $stmt->bindValue(':lim', max(1, $limit), PDO::PARAM_INT);
+        $stmt->bindValue(':off', max(0, $offset), PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function countSearch(string $term): int {
+        if (trim($term) === '') return $this->countAll();
+        [$where, $params] = $this->searchClause($term);
+        $sql = "SELECT COUNT(*) FROM (" . $this->baseSelect() . " WHERE " . $this->activeFilter() . ") t" . $where;
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($params);
+        return (int) $stmt->fetchColumn();
     }
 
     // Para sa update_student.php. Sine-save sa cln_student_overrides (hindi ginagalaw ang enr_* tables).

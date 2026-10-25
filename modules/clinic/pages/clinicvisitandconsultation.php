@@ -3,7 +3,9 @@ include_once __DIR__ . '/../../../database/db.php';
 include_once __DIR__ . '/../classes/Student.php';
 
 $studentClass = new Student();
-$students = $studentClass->getAllStudents();
+// Dropdown: first 300 lang (hindi ang buong enrollment table). Ang search by student number ay
+// kumukuha na sa server (get_student.php), kaya abot pa rin ang lahat ng estudyante.
+$students = $studentClass->getFirst(300);
 if (!$students) $students = [];
 
 // Generate CSRF token
@@ -137,10 +139,10 @@ $csrf_token = $_SESSION['csrf_token'];
                     <label>Nurse <span class="cv-required">*</span></label>
                     <select id="nurse" required disabled>
                         <option value="">Select Nurse</option>
-                        <option value="Nurse Maria Carla Serenas">Nurse Serenas</option>
-                        <option value="Nurse John Dela Cruz">Nurse John Dela Cruz</option>
-                        <option value="Nurse Ana Reyes">Nurse Ana Reyes</option>
-                        <option value="Nurse Michael Tan">Nurse Michael Tan</option>
+                        <option value="Nurse Karl Ashley Ford">Nurse Karl Ashley Ford</option>
+                        <option value="Nurse John Carlo Paquito">Nurse John Carlo Paquito</option>
+                        <option value="Nurse Angelo Rafael Badjao">Nurse Angelo Rafael Badjao</option>
+                        <option value="Nurse Jan Russel Timawa">Nurse Jan Russel Timawa</option>
                     </select>
                 </div>
                 <div class="cv-field">
@@ -686,7 +688,7 @@ function fillPatientInfo(data) {
 document.getElementById('searchBtn').addEventListener('click', function () {
     const num = document.getElementById('studentNumber').value.trim();
     if (!num) { showError('Please enter a student number.'); return; }
-    
+
     const opt = Array.from(document.getElementById('studentSelect').options)
                      .find(o => o.value === num);
     if (opt) {
@@ -701,10 +703,27 @@ document.getElementById('searchBtn').addEventListener('click', function () {
             course: opt.dataset.course, 
             year_level: opt.dataset.yearlevel
         });
-    } else {
-        showError('Student not found.');
-        resetForm();
+        return;
     }
+
+    // Wala sa dropdown (limitado lang ito) -> hanapin sa server
+    fetch((window.CLINIC_BASE || '.') + '/handlers/get_student.php?student_number=' + encodeURIComponent(num), { credentials: 'same-origin' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (s) {
+            if (!s || s.error) { showError('Student not found.'); resetForm(); return; }
+            document.getElementById('studentSelect').value = '';
+            fillPatientInfo({
+                id: s.id || '',
+                student_number: s.student_number,
+                first_name: s.first_name || '',
+                last_name: s.last_name || '',
+                gender: s.gender || '',
+                birthdate: s.date_of_birth || '',
+                course: s.course || '',
+                year_level: s.year_level || ''
+            });
+        })
+        .catch(function () { showError('Could not search student. Please try again.'); });
 });
 
 document.getElementById('studentNumber').addEventListener('keydown', function (e) {
@@ -1063,7 +1082,8 @@ function closeModal() {
 document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
 document.getElementById('modalCloseBtn2').addEventListener('click', closeModal);
 document.getElementById('auditModalBackdrop').addEventListener('click', closeModal);
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); },
+    { signal: window.__pageAbort && window.__pageAbort.signal });   // nawawala pag lumipat ng module
 
 // ── Print / Save as PDF ──────────────────────────────────────────────────────
 document.getElementById('modalPrintBtn').addEventListener('click', function () {

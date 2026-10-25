@@ -3,35 +3,24 @@ include_once __DIR__ . '/../../../database/db.php';
 include_once __DIR__ . '/../classes/Student.php';
 
 $studentClass = new Student();
-$allStudents  = $studentClass->getAllStudents();
+
+// Dropdown: first 300 lang (hindi ang buong enrollment table). Para sa iba, gamitin ang search box.
+$dropdownLimit = 300;
+$allStudents   = $studentClass->getFirst($dropdownLimit);
 if (!$allStudents) $allStudents = [];
 
-// ── Server-side search + pagination (initial load / fallback) ────────────────
+// ── Server-side search + pagination (SQL LIMIT/OFFSET, hindi na PHP array) ───
 $searchTerm = isset($_GET['search']) ? trim($_GET['search']) : '';
 
-if (!empty($searchTerm)) {
-    $filteredStudents = array_filter($allStudents, function ($student) use ($searchTerm) {
-        $q = strtolower($searchTerm);
-        return strpos(strtolower($student['student_number']),    $q) !== false
-            || strpos(strtolower($student['first_name']),        $q) !== false
-            || strpos(strtolower($student['last_name']),         $q) !== false
-            || strpos(strtolower($student['course']   ?? ''),    $q) !== false
-            || strpos(strtolower($student['email']    ?? ''),    $q) !== false;
-    });
-    $students = array_values($filteredStudents);
-} else {
-    $students = $allStudents;
-}
-
 $rowsPerPage   = 10;
-$totalStudents = count($students);
+$totalStudents = $studentClass->countSearch($searchTerm);
 $totalPages    = max(1, (int) ceil($totalStudents / $rowsPerPage));
 
 // FIX: gamit na ang "pg" imbes na "page" para hindi mag-clash sa dashboard router
 $currentPage   = isset($_GET['pg']) && is_numeric($_GET['pg']) ? (int) $_GET['pg'] : 1;
 $currentPage   = max(1, min($currentPage, $totalPages));
 $offset        = ($currentPage - 1) * $rowsPerPage;
-$studentsOnPage = array_slice($students, $offset, $rowsPerPage);
+$studentsOnPage = $studentClass->search($searchTerm, $rowsPerPage, $offset);
 ?>
 
 <div class="module-header">
@@ -68,6 +57,9 @@ $studentsOnPage = array_slice($students, $offset, $rowsPerPage);
                 <?php endforeach; ?>
             </select>
             <button type="button" id="selectSearchBtn" class="btn-primary">Load Student</button>
+            <?php if ($studentClass->countAll() > $dropdownLimit) : ?>
+                <small style="color:#6b7280;">Showing the first <?= $dropdownLimit ?> students. Use the search box above for the rest.</small>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -641,7 +633,7 @@ function init() {
         if (e.key === 'Escape' && $('viewModal') && $('viewModal').style.display !== 'none') {
             closeViewModal();
         }
-    });
+    }, { signal: window.__pageAbort && window.__pageAbort.signal });   // nawawala pag lumipat ng module
     // "Edit This Student" sa loob ng modal
     $('viewEditBtn').addEventListener('click', function () {
         const num    = viewedStudentNumber;

@@ -20,8 +20,8 @@ class ClinicDashboard {
     /** Patient Information module: counts the same records it lists. */
     public function getPatientCount(): ?int {
         try {
-            $students = (new Student($this->conn))->getAllStudents();
-            return is_array($students) ? count($students) : 0;
+            // COUNT lang — dati kinukuha ang LAHAT ng estudyante para lang mabilang.
+            return (new Student($this->conn))->countAll();
         } catch (Throwable $e) {
             return null;
         }

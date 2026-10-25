@@ -1,24 +1,30 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) session_start();
 
+// Auto-logout the admin after this many seconds of inactivity (30 minutes)
+if (!defined('ADMIN_IDLE_TIMEOUT')) define('ADMIN_IDLE_TIMEOUT', 1800);
+
 /**
- * Sino ang pwedeng mag-manage ng announcements?
- * Default: kahit sinong naka-login (chine-check ang mga karaniwang session key).
- * Kapag alam mo na ang tamang key/role, palitan ang laman nito, halimbawa:
- *   return in_array($_SESSION['role'] ?? '', ['admin', 'nurse'], true);
+ * Only the dedicated admin login (see admin_credentials.php) can manage announcements.
+ * Being logged in as staff / nurse / doctor is NOT enough.
  */
-function announcement_can_manage(): bool {
-    $keys = ['user_id', 'id', 'userid', 'uid', 'admin_id', 'staff_id', 'nurse_id',
-             'username', 'user', 'email', 'role', 'logged_in', 'loggedin', 'is_logged_in'];
-    foreach ($keys as $k) {
-        if (!empty($_SESSION[$k])) return true;
+if (!function_exists('announcement_can_manage')) {
+    function announcement_can_manage(): bool {
+        if (($_SESSION['clinic_admin'] ?? false) !== true) return false;
+
+        $last = (int) ($_SESSION['clinic_admin_at'] ?? 0);
+        if ($last && (time() - $last) > ADMIN_IDLE_TIMEOUT) {
+            unset($_SESSION['clinic_admin'], $_SESSION['clinic_admin_at'], $_SESSION['clinic_admin_name']);
+            return false;
+        }
+
+        $_SESSION['clinic_admin_at'] = time(); // refresh idle timer
+        return true;
     }
-    return false;
 }
 
-function announcement_poster_name(): ?string {
-    foreach (['full_name', 'fullname', 'name', 'username', 'email'] as $k) {
-        if (!empty($_SESSION[$k]) && is_string($_SESSION[$k])) return $_SESSION[$k];
+if (!function_exists('announcement_poster_name')) {
+    function announcement_poster_name(): ?string {
+        return $_SESSION['clinic_admin_name'] ?? 'Admin';
     }
-    return null;
 }

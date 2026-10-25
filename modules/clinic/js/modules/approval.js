@@ -4,6 +4,9 @@ const ApprovalController = `${BASE}/modules/clinic/controllers/ApprovalControlle
 // ── INIT ──────────────────────────────────────────────────────────────────────
 function initApprovalModule() {
 
+    // Walang approval table/form sa page na ito? Wala nang gagawin.
+    if (!document.querySelector('.ads-table') && !document.getElementById('approval-upload-form')) return;
+
     loadApprovalQueue();
 
     // --- Submit Approval ---
@@ -75,26 +78,23 @@ function initApprovalModule() {
         search.addEventListener('input', applyApprovalSearchFilter);
     }
 
-    // --- Approve / Reject (delegated) ---
-    document.addEventListener('click', async (e) => {
-        const row        = e.target.closest('tr');
-        const approvalId = row?.dataset.approvalId;
-
-        if (e.target.classList.contains('btn-approve')) {
-            if (!approvalId) return;
-            await sendDecision('approve', approvalId);
-        }
-
-        if (e.target.classList.contains('btn-reject')) {
-            if (!approvalId) return;
-            await sendDecision('reject', approvalId);
-        }
-    });
 }
 
 // Handles both hard refresh and sidebar navigation
 window.addEventListener('page:loaded', initApprovalModule);
 document.addEventListener('DOMContentLoaded', initApprovalModule);
+
+// --- Approve / Reject (delegated) ---
+// Isang beses lang naka-bind (module load), hindi sa bawat pag-lipat ng page.
+document.addEventListener('click', async (e) => {
+    const isApprove = e.target.classList?.contains('btn-approve');
+    const isReject  = e.target.classList?.contains('btn-reject');
+    if (!isApprove && !isReject) return;
+
+    const approvalId = e.target.closest('tr')?.dataset.approvalId;
+    if (!approvalId) return;
+    await sendDecision(isApprove ? 'approve' : 'reject', approvalId);
+});
 
 // ── LOAD APPROVAL QUEUE ───────────────────────────────────────────────────────
 async function loadApprovalQueue() {

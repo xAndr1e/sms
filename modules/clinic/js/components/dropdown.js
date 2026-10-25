@@ -1,4 +1,6 @@
-const bellBtn      = document.getElementById('bellBtn');
+// Bell / user dropdowns sa sidebar. Ligtas kahit wala ang ilang element.
+(function () {
+    const bellBtn      = document.getElementById('bellBtn');
     const bellDropdown = document.getElementById('bellDropdown');
     const bellWrapper  = document.getElementById('bellWrapper');
     const userBtn      = document.getElementById('userBtn');
@@ -7,15 +9,17 @@ const bellBtn      = document.getElementById('bellBtn');
     const notifBadge   = document.getElementById('notifBadge');
     const markAllRead  = document.querySelector('.mark-all-read');
 
+    if (!bellBtn || !userBtn || !bellDropdown || !userDropdown) return;
+
     function closeAll() {
         bellDropdown.classList.remove('open');
         userDropdown.classList.remove('open');
     }
 
     function openDropdown(dropdown, triggerEl) {
-        const sidebar  = document.querySelector('.sidebar');
-        const rect     = triggerEl.getBoundingClientRect();
-        const sidebarRect = sidebar.getBoundingClientRect();
+        const sidebar     = document.querySelector('.sidebar');
+        const rect        = triggerEl.getBoundingClientRect();
+        const sidebarRect = sidebar ? sidebar.getBoundingClientRect() : rect;
 
         dropdown.style.top  = rect.top + 'px';
         dropdown.style.left = (sidebarRect.right + 8) + 'px';
@@ -42,9 +46,12 @@ const bellBtn      = document.getElementById('bellBtn');
         }
     });
 
-    markAllRead.addEventListener('click', function () {
-        document.querySelectorAll('.notif-item.unread').forEach(item => {
-            item.classList.remove('unread');
+    if (markAllRead) {
+        markAllRead.addEventListener('click', function () {
+            document.querySelectorAll('.notif-item.unread').forEach(function (item) {
+                item.classList.remove('unread');
+            });
+            if (notifBadge) notifBadge.classList.add('hidden');
         });
-        notifBadge.classList.add('hidden');
-    });
+    }
+})();

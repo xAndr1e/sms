@@ -4,6 +4,9 @@ const ReportController = `${BASE}/modules/clinic/controllers/ReportController.ph
 // ── INIT ──────────────────────────────────────────────────────────────────────
 function initReportModule() {
 
+    // Walang report table/form sa page na ito? Wala nang gagawin.
+    if (!document.querySelector('.rsm-table') && !document.getElementById('report-upload-form')) return;
+
     loadReports();
 
     // --- Submit Report ---

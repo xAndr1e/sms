@@ -4,9 +4,8 @@ const IssuesController = `${BASE}/modules/clinic/controllers/IssueController.php
 // ── INIT ──────────────────────────────────────────────────────────────────────
 function initIssuesModule() {
 
-    // Guard: prevent double-binding if both events fire on the same DOM
-    if (document.body.dataset.issuesInit === '1') return;
-    document.body.dataset.issuesInit = '1';
+    // Walang concern table/form sa page na ito (hal. Dashboard)? Wala nang gagawin.
+    if (!document.querySelector('.concern-table') && !document.getElementById('concern-log-form')) return;
 
     loadIssues();
 
@@ -67,29 +66,23 @@ function initIssuesModule() {
         search.addEventListener('input', () => loadIssues());
     }
 
-    // --- Resolve / Reopen (delegated) ---
-    document.addEventListener('click', async (e) => {
-        const row     = e.target.closest('tr');
-        const issueId = row?.dataset.issueId;
-
-        if (e.target.classList.contains('btn-resolve')) {
-            if (!issueId) return;
-            await sendStatusUpdate(issueId, 'resolved');
-        }
-
-        if (e.target.classList.contains('btn-reopen')) {
-            if (!issueId) return;
-            await sendStatusUpdate(issueId, 'open');
-        }
-    });
 }
 
 // Handles both hard reload and SPA sidebar navigation
-window.addEventListener('page:loaded', () => {
-    document.body.dataset.issuesInit = '0'; // reset guard on SPA nav
-    initIssuesModule();
-});
+window.addEventListener('page:loaded', initIssuesModule);
 document.addEventListener('DOMContentLoaded', initIssuesModule);
+
+// --- Resolve / Reopen (delegated) ---
+// Isang beses lang naka-bind (module load), hindi sa bawat pag-lipat ng page.
+document.addEventListener('click', async (e) => {
+    const isResolve = e.target.classList?.contains('btn-resolve');
+    const isReopen  = e.target.classList?.contains('btn-reopen');
+    if (!isResolve && !isReopen) return;
+
+    const issueId = e.target.closest('tr')?.dataset.issueId;
+    if (!issueId) return;
+    await sendStatusUpdate(issueId, isResolve ? 'resolved' : 'open');
+});
 
 // ── LOAD ISSUES ───────────────────────────────────────────────────────────────
 async function loadIssues() {

@@ -4,7 +4,8 @@ include_once __DIR__ . '/../classes/Student.php';
 
 $studentClass = new Student();
 try {
-    $allStudents = $studentClass->getAllStudents();
+    // Dropdown: first 300 lang. Ang search by student number ay kumukuha na sa server (get_student.php).
+    $allStudents = $studentClass->getFirst(300);
 } catch (Throwable $e) {
     $allStudents = [];
 }
@@ -16,6 +17,18 @@ if (!$allStudents) $allStudents = [];
 </div>
 
 <div class="module-content">
+
+    <!-- Highlighted approvers -->
+    <div class="gp-approvers">
+        <div class="gp-approver">
+            <span class="gp-approver-role">Clinic Nurse</span>
+            <span class="gp-approver-name">MARIA CARLA P. SERENAS, LPT, RN</span>
+        </div>
+        <div class="gp-approver">
+            <span class="gp-approver-role">College Coordinator</span>
+            <span class="gp-approver-name">ROSEMARIE SALVADOR</span>
+        </div>
+    </div>
 
     <div id="gpMessage" class="message"></div>
 
@@ -167,9 +180,38 @@ if (!$allStudents) $allStudents = [];
 .gp-modal-box { background: #fff; border-radius: 10px; padding: 20px; width: 640px; max-width: 95vw; max-height: 90vh; overflow-y: auto; }
 .gp-modal-box h3 { margin-top: 0; color: #495057; }
 .gp-preview { background: #f8f9fa; border-radius: 8px; padding: 14px; font-size: 12px; white-space: pre-wrap; border-left: 4px solid #667eea; }
+
+/* Highlighted approvers */
+.gp-approvers {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+.gp-approver {
+    flex: 1 1 260px;
+    background: linear-gradient(135deg, #eef1ff, #f6f0ff);
+    border-left: 5px solid #667eea;
+    border-radius: 8px;
+    padding: 12px 16px;
+    box-shadow: 0 1px 4px rgba(102, 126, 234, .15);
+}
+.gp-approver-role {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #6c757d;
+    margin-bottom: 2px;
+}
+.gp-approver-name {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0d2340;
+}
 </style>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 (function () {
     'use strict';
@@ -433,9 +475,28 @@ if (!$allStudents) $allStudents = [];
 
     $('gpModalDownload').addEventListener('click', function () {
         if (!pdfRecord) return;
-        if (!window.jspdf) { showMsg('error', 'PDF library did not load. Check your internet connection.'); return; }
+        loadJsPdf().then(function () { buildPdf(); }).catch(function () {
+            showMsg('error', 'PDF library did not load. Check your internet connection.');
+        });
+    });
 
+    // jsPDF ay nilo-load lang kapag kailangan na (hindi na hinaharangan ang pag-open ng page)
+    function loadJsPdf() {
+        if (window.jspdf) return Promise.resolve();
+        if (window.__jsPdfLoading) return window.__jsPdfLoading;
+        window.__jsPdfLoading = new Promise(function (resolve, reject) {
+            const s = document.createElement('script');
+            s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+            s.onload = resolve;
+            s.onerror = function () { window.__jsPdfLoading = null; reject(new Error('jsPDF failed')); };
+            document.head.appendChild(s);
+        });
+        return window.__jsPdfLoading;
+    }
+
+    function buildPdf() {
         const rec = pdfRecord;
+        if (!rec) return;
         const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'letter' });
         const pageW = doc.internal.pageSize.getWidth();
         const margin = 25;
@@ -513,7 +574,7 @@ if (!$allStudents) $allStudents = [];
         doc.save('GatePass_' + (rec.student_id || 'student') + '_' + String(rec.visit_date || localToday()).replace(/-/g, '') + '.pdf');
         closePdf();
         showMsg('success', 'PDF downloaded.');
-    });
+    }
 
     /* ---------- Init ---------- */
     resetForm();

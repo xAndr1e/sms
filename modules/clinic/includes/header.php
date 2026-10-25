@@ -9,7 +9,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <title><?php echo $pageTitle ?? 'School Management System'; ?></title>
-    <script>window.SITE_BASE = <?= json_encode(SITE_BASE) ?>; window.CLINIC_BASE = <?= json_encode(CLINIC_BASE) ?>;</script>
+    <script>
+        window.SITE_BASE = <?= json_encode(SITE_BASE) ?>;
+        window.CLINIC_BASE = <?= json_encode(CLINIC_BASE) ?>;
+        // Per-page scope: ina-abort ng page-switcher kapag lumipat ng module (tingnan ang page-switcher.js)
+        window.__pageAbort = new AbortController();
+    </script>
     <script type="module" src="<?= CLINIC_BASE ?>/js/script.js"></script>
 </head>
 <body>
