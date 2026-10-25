@@ -1087,9 +1087,9 @@ switch ($segments[0] ?? '') {
 
     case 'it-lab1-inventory':
 
-        require_once __DIR__ . '/app/controllers/Itlab1InventoryController.php';
+        require_once __DIR__ . '/app/controllers/ItLab1InventoryController.php';
 
-        $controller = new Itlab1InventoryController();
+        $controller = new ItLab1InventoryController();
 
         if (!isset($segments[1])) {
             $controller->index();
