@@ -404,8 +404,6 @@ function initFacultyManagementPage() {
         document.getElementById('fmShiftEmployeeId').textContent = scheduleData.employee_id || 'N/A';
         document.getElementById('fmShiftDepartment').textContent = scheduleData.department || 'Not provided';
         document.getElementById('fmShiftName').textContent = scheduleData.shift_name || 'N/A';
-        document.getElementById('fmShiftStartTime').textContent = formatTimeDisplay(scheduleData.shift_start_time || 'N/A');
-        document.getElementById('fmShiftEndTime').textContent = formatTimeDisplay(scheduleData.shift_end_time || 'N/A');
         document.getElementById('fmShiftBreakDuration').textContent = formatBreakDuration(scheduleData.break_duration || 'N/A');
         document.getElementById('fmShiftEffectiveFrom').textContent = scheduleData.effective_from || 'N/A';
         document.getElementById('fmShiftEffectiveTo').textContent = scheduleData.effective_to || 'Ongoing';

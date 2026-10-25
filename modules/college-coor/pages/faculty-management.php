@@ -1006,20 +1006,16 @@ function renderTrainingsPanel($trainingSummary, $eligibleEmployees = []) {
                         <div id="fmShiftName" style="font-weight:600;">N/A</div>
                     </div>
                     <div>
-                        <small style="color:#666;">Start Time</small>
-                        <div id="fmShiftStartTime" style="font-weight:600;">N/A</div>
+                        <small style="color:#666;">Break Duration</small>
+                        <div id="fmShiftBreakDuration" style="font-weight:600;">N/A</div>
                     </div>
                     <div>
-                        <small style="color:#666;">End Time</small>
-                        <div id="fmShiftEndTime" style="font-weight:600;">N/A</div>
+                        <small style="color:#666;">Status</small>
+                        <div id="fmShiftStatus" style="font-weight:600;">N/A</div>
                     </div>
                 </div>
 
                 <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:12px; margin-bottom:18px; font-size:14px;">
-                    <div>
-                        <small style="color:#666;">Break Duration</small>
-                        <div id="fmShiftBreakDuration" style="font-weight:600;">N/A</div>
-                    </div>
                     <div>
                         <small style="color:#666;">Effective From</small>
                         <div id="fmShiftEffectiveFrom" style="font-weight:600;">N/A</div>
@@ -1028,11 +1024,7 @@ function renderTrainingsPanel($trainingSummary, $eligibleEmployees = []) {
                         <small style="color:#666;">Effective To</small>
                         <div id="fmShiftEffectiveTo" style="font-weight:600;">N/A</div>
                     </div>
-                </div>
-
-                <div style="margin-bottom:12px; font-size:14px;">
-                    <small style="color:#666;">Status</small>
-                    <div id="fmShiftStatus" style="font-weight:600;">N/A</div>
+                    <div></div>
                 </div>
 
                 <div class="table-responsive">
@@ -1046,7 +1038,11 @@ function renderTrainingsPanel($trainingSummary, $eligibleEmployees = []) {
                                 <th>End</th>
                             </tr>
                         </thead>
-                        <tbody id="fmShiftWeeklyBody"></tbody>
+                        <tbody id="fmShiftWeeklyBody">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted" style="padding:18px;">No weekly day-specific schedule configured.</td>
+                            </tr>
+                        </tbody>
                     </table>
                 </div>
             </div>
@@ -1058,64 +1054,62 @@ function renderTrainingsPanel($trainingSummary, $eligibleEmployees = []) {
 </div>
 
 <div id="fmEngagementDetailsModal" class="modal">
-    <div class="modal-dialog" style="max-width: 700px;">
+    <div class="modal-dialog" style="max-width: 900px;">
         <div class="modal-header">
             <h5 class="modal-title">Engagement Details</h5>
             <button type="button" class="modal-close" aria-label="Close">&times;</button>
         </div>
         <div class="modal-body">
-            <div id="fmEngagementDetailsEmpty" class="text-muted" style="display:none; padding:18px; text-align:center;">Unable to load engagement details. Please try again.</div>
-            
-            <div id="fmEngagementDetailsContent" style="display:none;">
-                <div style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px; margin-bottom:18px; font-size:14px;">
+            <div style="padding: 10px 0;">
+                <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; font-size: 14px;">
                     <div>
-                        <small style="color:#666;">Employee ID</small>
-                        <div id="fmEngagementDetailsEmployeeId" style="font-weight:600;">N/A</div>
+                        <small style="color: #666;">Employee ID</small>
+                        <div id="fmEngagementEmployeeId" style="font-weight: 600;">N/A</div>
                     </div>
                     <div>
-                        <small style="color:#666;">Faculty Name</small>
-                        <div id="fmEngagementDetailsFacultyName" style="font-weight:600;">N/A</div>
+                        <small style="color: #666;">Faculty Name</small>
+                        <div id="fmEngagementFacultyName" style="font-weight: 600;">N/A</div>
                     </div>
                     <div>
-                        <small style="color:#666;">Engagement Type</small>
-                        <div id="fmEngagementDetailsType" style="font-weight:600;">N/A</div>
-                    </div>
-                    <div>
-                        <small style="color:#666;">Status</small>
-                        <div id="fmEngagementDetailsStatus" style="font-weight:600;">N/A</div>
+                        <small style="color: #666;">Employment Type</small>
+                        <div id="fmEngagementEmploymentType" style="font-weight: 600;">N/A</div>
                     </div>
                 </div>
 
-                <h6 style="font-weight: 700; margin: 15px 0 8px; border-bottom: 1px solid #e1e1e1; padding-bottom: 8px;">ENGAGEMENT INFORMATION</h6>
-                <div style="display:grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap:12px; margin-bottom:18px; font-size:14px;">
+                <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; font-size: 14px;">
                     <div>
-                        <small style="color:#666;">Title</small>
-                        <div id="fmEngagementDetailsTitle" style="font-weight:600;">N/A</div>
+                        <small style="color: #666;">Title</small>
+                        <div id="fmEngagementTitle" style="font-weight: 600;">N/A</div>
                     </div>
                     <div>
-                        <small style="color:#666;">Organization</small>
-                        <div id="fmEngagementDetailsOrganization" style="font-weight:600;">N/A</div>
-                    </div>
-                </div>
-
-                <h6 style="font-weight: 700; margin: 15px 0 8px; border-bottom: 1px solid #e1e1e1; padding-bottom: 8px;">DATES</h6>
-                <div style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px; margin-bottom:18px; font-size:14px;">
-                    <div>
-                        <small style="color:#666;">Start Date</small>
-                        <div id="fmEngagementDetailsStartDate" style="font-weight:600;">N/A</div>
+                        <small style="color: #666;">Organization</small>
+                        <div id="fmEngagementOrganization" style="font-weight: 600;">N/A</div>
                     </div>
                     <div>
-                        <small style="color:#666;">End Date</small>
-                        <div id="fmEngagementDetailsEndDate" style="font-weight:600;">N/A</div>
+                        <small style="color: #666;">Status</small>
+                        <div id="fmEngagementStatus" style="font-weight: 600;">N/A</div>
                     </div>
                 </div>
 
-                <div id="fmEngagementDetailsCertGenContainer" style="display:none; margin-bottom:18px; font-size:14px;">
-                    <h6 style="font-weight: 700; margin: 15px 0 8px; border-bottom: 1px solid #e1e1e1; padding-bottom: 8px;">CERTIFICATE</h6>
-                    <div>
-                        <small style="color:#666;">Certificate Generated Date</small>
-                        <div id="fmEngagementDetailsCertGenDate" style="font-weight:600;">N/A</div>
-                    </div>
+                <h6 style="font-weight: 700; margin: 10px 0 8px; border-bottom: 1px solid #e1e1e1; padding-bottom: 8px;">ENGAGEMENT HISTORY</h6>
+                <div class="table-responsive">
+                    <table class="table" style="margin-bottom: 0;">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Title</th>
+                                <th>Organization</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fmEngagementHistoryBody">
+                            <tr>
+                                <td colspan="6" class="text-center text-muted" style="padding: 18px;">No engagement history found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
