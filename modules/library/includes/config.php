@@ -20,7 +20,6 @@ define('DB_CHARSET', 'utf8mb4');
 // ==========================================
 // UPLOAD PATHS (Book Covers)
 // ==========================================
-// Adjust the path if your folders are structured differently on the live server
 define('UPLOAD_DIR', __DIR__ . '/../../uploads/covers/');
 define('UPLOAD_URL', 'uploads/covers/');
 
@@ -42,3 +41,22 @@ spl_autoload_register(function (string $class): void {
         }
     }
 });
+
+// ==========================================
+// TEMPORARY DEBUG SCRIPT
+// ==========================================
+if (basename($_SERVER['PHP_SELF']) == 'config.php') {
+    echo "<h2>Database Connection Test</h2>";
+    echo "Host: " . DB_HOST . "<br>";
+    echo "User: " . DB_USER . "<br>";
+    echo "Database: " . DB_NAME . "<br><br>";
+    
+    try {
+        $test = new PDO("mysql:host=" . DB_HOST . ";dbname=" . DB_NAME, DB_USER, DB_PASS);
+        echo "<h3 style='color:green;'>✅ CONNECTION SUCCESSFUL!</h3>";
+    } catch (PDOException $e) {
+        echo "<h3 style='color:red;'>❌ CONNECTION FAILED</h3>";
+        echo "<strong>Error Message:</strong> " . $e->getMessage();
+    }
+    exit;
+}
