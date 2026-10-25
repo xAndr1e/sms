@@ -6,10 +6,6 @@ class ApiService {
         return document.querySelector('meta[name="csrf-token"]')?.content ?? '';
     }
 
-    #csrf() {
-        return document.querySelector('meta[name="csrf-token"]')?.content ?? '';
-    }
-
     async get(params) {
         const busted = { ...params, _t: Date.now() };
         const url = this.#endpoint + '?' + new URLSearchParams(busted);
