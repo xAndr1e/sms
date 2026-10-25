@@ -1219,7 +1219,7 @@ switch ($segments[0] ?? '') {
 
 
     case 'lab1-borrow':
-        require_once __DIR__ . '/app/controllers/Itlab1BorrowController.php';
+        require_once __DIR__ . '/app/controllers/ItLab1BorrowController.php';
         $controller = new Itlab1BorrowController();
 
         if (!isset($segments[1])) {
