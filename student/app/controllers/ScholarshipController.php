@@ -19,7 +19,7 @@ class ScholarshipController extends Controller
 {
     public function index()
     {
-        $id = Session::get('user_id');
+        $id = Session::get('student_user_id');
         $user = Users::find($id);
         $student = Student::find($user['student_id']);
         $semester = Semester::activeSemester();
@@ -74,7 +74,7 @@ class ScholarshipController extends Controller
 
     public function getScholarship()
     {
-        $id = Session::get('user_id');
+        $id = Session::get('student_user_id');
         $user = Users::find($id);
         $student = Student::find($user['student_id']);
 
@@ -120,7 +120,7 @@ class ScholarshipController extends Controller
 
     public function offered()
     {
-        $id = Session::get('user_id');
+        $id = Session::get('student_user_id');
         $user = Users::find($id);
         $student = Student::find($user['student_id']);
         $semester = Semester::activeSemester();
@@ -166,7 +166,7 @@ class ScholarshipController extends Controller
         ob_start();
 
         try {
-            $id = Session::get('user_id');
+            $id = Session::get('student_user_id');
             $user = Users::find($id);
             $student = Student::find($user['student_id']);
 
@@ -287,7 +287,7 @@ class ScholarshipController extends Controller
 
     public function listMyApplications()
     {
-        $id = Session::get('user_id');
+        $id = Session::get('student_user_id');
         $user = Users::find($id);
         $student = Student::find($user['student_id']);
 
