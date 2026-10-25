@@ -388,7 +388,7 @@ function renderCredentialsRow($faculty) {
         data-position-name="<?= htmlspecialchars($faculty['position_name'] ?? '') ?>"
         data-employment-type="<?= htmlspecialchars($faculty['employment_type']) ?>"
         data-employment-status="<?= htmlspecialchars($faculty['employment_status']) ?>">
-        <td><?= htmlspecialchars($faculty['employee_code']) ?></td>
+        <td><?= htmlspecialchars((string)($faculty['employee_id'] ?? 'N/A')) ?></td>
         <td><?= $fullName ?></td>
         <td><?= htmlspecialchars($faculty['department']) ?></td>
         <td><?= htmlspecialchars($faculty['position_name'] ?? $faculty['position_id']) ?></td>
@@ -409,7 +409,7 @@ function renderAttainmentRow($education) {
     ob_start();
     ?>
     <tr data-record-type="education" data-employee-code="<?= htmlspecialchars($education['employee_code']) ?>" data-employee-id="<?= (int)($education['employee_id'] ?? 0) ?>" data-faculty-name="<?= htmlspecialchars($education['faculty_name']) ?>" data-department="<?= htmlspecialchars($education['department'] ?? 'Not provided') ?>" data-records='<?= htmlspecialchars($recordsJson, ENT_QUOTES, 'UTF-8') ?>'>
-        <td><?= htmlspecialchars($education['employee_code']) ?></td>
+        <td><?= htmlspecialchars((string)($education['employee_id'] ?? 'N/A')) ?></td>
         <td><?= htmlspecialchars($education['faculty_name']) ?></td>
         <td><?= htmlspecialchars($education['highest_degree']) ?></td>
         <td><?= htmlspecialchars($education['school_name']) ?></td>
@@ -435,7 +435,7 @@ function renderTrainingRow($training) {
         data-employment-type="<?= htmlspecialchars($training['employment_type'] ?? 'N/A') ?>"
         data-employment-status="<?= htmlspecialchars($training['employment_status'] ?? 'N/A') ?>"
         data-records='<?= htmlspecialchars($recordsJson, ENT_QUOTES, 'UTF-8') ?>'>
-        <td><?= htmlspecialchars($training['employee_code'] ?? 'N/A') ?></td>
+        <td><?= htmlspecialchars((string)($training['employee_id'] ?? 'N/A')) ?></td>
         <td><?= htmlspecialchars($training['faculty_name'] ?? 'N/A') ?></td>
         <td><?= htmlspecialchars($training['type'] ?? 'No record yet') ?></td>
         <td><?= htmlspecialchars($training['title'] ?? 'No record yet') ?></td>
@@ -784,7 +784,7 @@ function renderTrainingsPanel($trainingSummary, $eligibleEmployees = []) {
                         <option value="">Select employee</option>
                         <?php foreach ($eligibleEmployees as $f): ?>
                             <?php $fullname = htmlspecialchars(trim($f['first_name'] . ' ' . ($f['middle_name'] ?? '') . ' ' . $f['last_name'] . ' ' . ($f['suffix'] ?? ''))); ?>
-                            <option value="<?= (int)$f['employee_id'] ?>" data-employment-type="<?= htmlspecialchars($f['employment_type'] ?? '') ?>" data-position-id="<?= htmlspecialchars($f['position_id'] ?? '') ?>"><?= htmlspecialchars($f['employee_code']) ?> - <?= $fullname ?></option>
+                            <option value="<?= (int)$f['employee_id'] ?>" data-employment-type="<?= htmlspecialchars($f['employment_type'] ?? '') ?>" data-position-id="<?= htmlspecialchars($f['position_id'] ?? '') ?>"><?= htmlspecialchars((string)($f['employee_id'] ?? 'N/A')) ?> - <?= $fullname ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
