@@ -23,7 +23,7 @@ class Database
                 error_log('[Database] ' . $e->getMessage());
                 http_response_code(500);
                 header('Content-Type: application/json');
-                echo json_encode(['error' => 'Database connection failed: ' . $e->getMessage()]);
+                echo json_encode(['error' => 'Database connection failed. Check config.php.']);
                 exit;
             }
         }
