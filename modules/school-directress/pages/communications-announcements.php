@@ -2,18 +2,20 @@
 include_once __DIR__ . '/../../../auth/session.php';
 include_once __DIR__ . '/../classes/Announcement.php';
 
-// Keep in step with ANN_ARCHIVE_ROLES in AnnouncementArchiveController.php.
+// Keep in step with ANN_ARCHIVE_ROLES in AnnouncementController.php.
 // The controller is the real gate; this only decides what the page shows.
 $annArchiveRoles = ['School Directress'];
 $annCanArchive   = in_array((string) ($_SESSION['role_name'] ?? ''), $annArchiveRoles, true);
 
-if ($annCanArchive && empty($_SESSION['ann_csrf'])) {
+// The token is needed by archive/restore (sent as a header) and by the post form (hidden field)
+if (empty($_SESSION['ann_csrf'])) {
     $_SESSION['ann_csrf'] = bin2hex(random_bytes(32));
 }
 
 $announcement = new Announcement();
 $announcements = $announcement->getAnnouncement();
 
+// NOTE: this path is case-sensitive on Linux hosts. Match the real folder URL (/sms/ vs /SMS/).
 $annImageBase = '/SMS/modules/school-directress/uploads/announcements/';
 ?>
 
@@ -68,6 +70,12 @@ $annImageBase = '/SMS/modules/school-directress/uploads/announcements/';
                                     data-label="<?= htmlspecialchars($annLabel) ?>">Archive</button>
                             <?php endif; ?>
                         </div>
+                        <?php if ($annTitle !== ''): ?>
+                            <h3 class="announcement-title"><?= htmlspecialchars($annTitle) ?></h3>
+                        <?php endif; ?>
+                        <?php if (trim((string) $ann['message']) !== ''): ?>
+                            <p class="announcement-message"><?= nl2br(htmlspecialchars((string) $ann['message'])) ?></p>
+                        <?php endif; ?>
                     </div>
                 </div>
             <?php endforeach; ?>
@@ -99,33 +107,47 @@ $annImageBase = '/SMS/modules/school-directress/uploads/announcements/';
     <div class="comm-modal-overlay" id="comm-modal-overlay">
         <div class="comm-modal" role="dialog" aria-modal="true" aria-labelledby="comm-modal-title">
             <div class="comm-modal-header">
-                <h3 id="comm-modal-title">Post Announcement</h3>
+                <div>
+                    <h3 id="comm-modal-title">Post Announcement</h3>
+                    <p class="comm-modal-sub">Share an update with the whole school community.</p>
+                </div>
                 <button type="button" class="comm-modal-close" id="comm-modal-close" aria-label="Close">&times;</button>
             </div>
 
-            <div class="comm-modal-body">
-                <div class="comm-form">
-                    <form id="announcement-form" method="POST" action="controllers/AnnouncementController.php" enctype="multipart/form-data">
+            <form id="announcement-form" class="comm-form" method="POST" action="controllers/AnnouncementController.php" enctype="multipart/form-data">
+                <input type="hidden" name="action" value="create">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) ($_SESSION['ann_csrf'] ?? '')) ?>">
+
+                <div class="comm-modal-body">
+                    <div class="form-group">
+                        <label for="ann-title">Title <span class="comm-optional">(optional)</span></label>
+                        <input id="ann-title" name="title" type="text" maxlength="255" autocomplete="off" placeholder="e.g. Class suspension on Friday">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ann-message">Message <span class="comm-optional">(optional)</span></label>
+                        <textarea id="ann-message" name="message" rows="5" placeholder="Write the announcement here…"></textarea>
+                    </div>
+
+                    <div class="comm-form-grid">
                         <div class="form-group">
-                            <label for="ann-image">Image</label>
+                            <label for="ann-date">Publish Date</label>
+                            <input id="ann-date" name="publish_date" type="date">
+                            <span class="comm-hint">Leave blank to post today.</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="ann-image">Image <span class="comm-optional">(optional)</span></label>
                             <input class="ann-image" id="ann-image" name="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
+                            <span class="comm-hint">JPG, PNG, GIF or WebP, up to 5 MB.</span>
                         </div>
-                        <div class="form-row">
-                            <div class="form-group small">
-                                <label for="ann-date">Publish Date</label>
-                                <input id="ann-date" name="publish_date" type="date">
-                            </div>
-                            <div class="form-group small">
-                                <label>&nbsp;</label>
-                                <div>
-                                    <button type="submit" class="btn-save">Post Announcement</button>
-                                    <button type="reset" class="btn-cancel">Clear</button>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
+                    </div>
                 </div>
-            </div>
+
+                <div class="comm-modal-footer">
+                    <button type="reset" class="btn-cancel">Clear</button>
+                    <button type="submit" class="btn-save">Post Announcement</button>
+                </div>
+            </form>
         </div>
     </div>
 
