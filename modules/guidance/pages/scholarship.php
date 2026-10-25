@@ -87,10 +87,6 @@ function schol_status_badge_class($status) {
                 <?php endforeach; ?>
             </select>
         </div>
-
-        <div class="schol-toolbar__actions">
-            <button type="button" class="schol-btn" id="scholCreateBtn">+ New Application</button>
-        </div>
     </div>
 
     <!-- Scholarship list -->
