@@ -1167,8 +1167,8 @@ switch ($segments[0] ?? '') {
 
 
     case 'lab2-damage':
-        require_once __DIR__ . '/app/controllers/Itlab2DamageController.php';
-        $controller = new Itlab2DamageController();
+        require_once __DIR__ . '/app/controllers/ItLab2DamageController.php';
+        $controller = new ItLab2DamageController();
 
         if (!isset($segments[1])) {
             $controller->index();
