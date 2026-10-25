@@ -1,6 +1,6 @@
 'use strict';
 class ApiService {
-    #endpoint = 'api.php';
+    #endpoint = '/SchoolManagement/modules/library/api.php';
 
     #csrf() {
         return document.querySelector('meta[name="csrf-token"]')?.content ?? '';

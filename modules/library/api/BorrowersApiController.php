@@ -22,6 +22,8 @@ class BorrowersApiController
             'delete_borrower'  => $this->deleteBorrower($input),
             'search_students'  => $this->searchStudents(),
             'import_student'   => $this->importStudent($input),
+            'search_employees' => $this->searchEmployees(),
+            'import_employee'  => $this->importEmployee($input),
             default            => Response::error("Unknown borrowers action: {$action}"),
         };
     }
@@ -48,20 +50,17 @@ class BorrowersApiController
     {
         $name       = trim($input['name']        ?? '');
         $borrowerId = trim($input['borrower_id'] ?? '');
-
         if (!$name || !$borrowerId) Response::error('Name and Member ID are required.');
         if ($this->borrower->idExists($borrowerId)) Response::error('Member ID already exists.');
 
         $id = $this->borrower->create(
-            name:       $name,
-            borrowerId: $borrowerId,
-            email:      trim($input['email']   ?? '') ?: null,
-            phone:      trim($input['phone']   ?? '') ?: null,
-            type:       trim($input['type']    ?? 'Student'),
-            grade:      trim($input['grade']   ?? '') ?: null,
-            address:    trim($input['address'] ?? '') ?: null,
+            name: $name, borrowerId: $borrowerId,
+            email: trim($input['email'] ?? '') ?: null,
+            phone: trim($input['phone'] ?? '') ?: null,
+            type: trim($input['type'] ?? 'Student'),
+            grade: trim($input['grade'] ?? '') ?: null,
+            address: trim($input['address'] ?? '') ?: null,
         );
-
         $this->log->log('Member Added', "Added member \"{$name}\" ({$borrowerId})");
         Response::success("Member \"{$name}\" added successfully!", ['id' => $id]);
     }
@@ -73,15 +72,13 @@ class BorrowersApiController
         if (!$id || !$name) Response::error('ID and Name required.');
 
         $this->borrower->update(
-            id:      $id,
-            name:    $name,
-            email:   trim($input['email']   ?? '') ?: null,
-            phone:   trim($input['phone']   ?? '') ?: null,
-            type:    trim($input['type']    ?? 'Student'),
-            grade:   trim($input['grade']   ?? '') ?: null,
+            id: $id, name: $name,
+            email: trim($input['email'] ?? '') ?: null,
+            phone: trim($input['phone'] ?? '') ?: null,
+            type: trim($input['type'] ?? 'Student'),
+            grade: trim($input['grade'] ?? '') ?: null,
             address: trim($input['address'] ?? '') ?: null,
         );
-
         $this->log->log('Member Updated', "Updated member \"{$name}\"");
         Response::success('Member updated successfully!');
     }
@@ -90,10 +87,7 @@ class BorrowersApiController
     {
         $id = (int)($input['id'] ?? $_GET['id'] ?? 0);
         if (!$id) Response::error('Borrower ID required.');
-
-        if ($this->transaction->activeLoanCount($id) > 0) {
-            Response::error('Cannot delete a member with active or overdue books.');
-        }
+        if ($this->transaction->activeLoanCount($id) > 0) Response::error('Cannot delete a member with active or overdue books.');
 
         $borrower = $this->borrower->find($id);
         if (!$borrower) Response::error('Member not found.', 404);
@@ -107,30 +101,44 @@ class BorrowersApiController
     {
         $search = trim($_GET['search'] ?? '');
         $limit  = (int)($_GET['limit'] ?? 20);
-
-        if (strlen($search) < 2) {
-            Response::json(['students' => [], 'message' => 'Type at least 2 characters to search.']);
-        }
-
+        if (strlen($search) < 2) Response::json(['students' => [], 'message' => 'Type at least 2 characters to search.']);
         $students = $this->borrower->searchStudents($search, $limit);
         Response::json(['students' => $students, 'total' => count($students)]);
     }
 
     private function importStudent(array $input): never
     {
-        $studentNumber = (int)($input['student_number'] ?? 0);
-        if (!$studentNumber) Response::error('Student number is required.');
-
+        // FIX: enr_students.student_number is VARCHAR(20). Do not cast to int.
+        $studentNumber = trim((string)($input['student_number'] ?? ''));
+        if ($studentNumber === '') Response::error('Student number is required.');
+        
         $result = $this->borrower->importFromStudent($studentNumber);
-        if (!$result) Response::error('Student not found or already registered as a member.');
+        if (!$result) Response::error('Student not found, inactive, or already registered.');
 
-        $this->log->log(
-            'Student Imported',
-            "Imported student \"{$result['name']}\" (#{$result['borrower_id']}) from Registrar"
-        );
-        Response::success(
-            "Student \"{$result['name']}\" imported successfully!",
-            ['id' => $result['id'], 'borrower_id' => $result['borrower_id']]
-        );
+        $this->log->log('Student Imported', "Imported student \"{$result['name']}\" (#{$result['borrower_id']}) from ENR module");
+        Response::success("Student \"{$result['name']}\" imported successfully!", ['id' => $result['id'], 'borrower_id' => $result['borrower_id']]);
+    }
+
+    private function searchEmployees(): never
+    {
+        $search = trim($_GET['search'] ?? '');
+        $limit  = (int)($_GET['limit'] ?? 20);
+        if (strlen($search) < 2) Response::json(['employees' => [], 'message' => 'Type at least 2 characters to search.']);
+        $employees = $this->borrower->searchEmployees($search, $limit);
+        Response::json(['employees' => $employees, 'total' => count($employees)]);
+    }
+
+    private function importEmployee(array $input): never
+    {
+        $employeeId = (int)($input['employee_id'] ?? 0);
+        $memberType = trim($input['member_type'] ?? 'Teacher');
+        if (!$employeeId) Response::error('Employee ID is required.');
+        if (!in_array($memberType, ['Teacher', 'Staff'], true)) Response::error('Member type must be Teacher or Staff.');
+
+        $result = $this->borrower->importFromEmployee($employeeId, $memberType);
+        if (!$result) Response::error('Employee not found, inactive, or already registered.');
+
+        $this->log->log('Employee Imported', "Imported {$memberType} \"{$result['name']}\" ({$result['borrower_id']}) from HR module");
+        Response::success("{$memberType} \"{$result['name']}\" imported successfully!", ['id' => $result['id'], 'borrower_id' => $result['borrower_id']]);
     }
 }

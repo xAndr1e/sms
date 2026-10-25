@@ -5,11 +5,8 @@
         <div class="card-header" style="margin-bottom:.875rem;padding-bottom:.875rem">
             <h3 class="card-title">
                 <i class="fas fa-user-graduate"></i> Import Student from Registrar
-                <span class="badge badge-info" style="font-size:.7rem;margin-left:.5rem">rgr_students</span>
+                <span class="badge badge-info" style="font-size:.7rem;margin-left:.5rem">enr_students</span>
             </h3>
-            <button class="btn btn-sm btn-success" onclick="app.members.openAddModal()">
-                <i class="fas fa-user-plus"></i> Add Teacher / Staff
-            </button>
         </div>
         <div class="d-flex gap-1 align-center" style="margin-bottom:.875rem;flex-wrap:wrap">
             <div class="search-box" style="flex:1;min-width:220px;margin:0">
@@ -39,6 +36,49 @@
             <i class="fas fa-info-circle"></i> No students found or all already imported.
         </div>
         <div id="studentSearchSpinner" style="display:none">
+            <div class="spinner" style="width:24px;height:24px;border-width:3px;margin:.5rem 0"></div>
+        </div>
+    </div>
+
+    <!-- ── Import Teacher / Staff from HR ─────────────────────── -->
+    <div class="card" style="margin-bottom:1.5rem;border-left:4px solid var(--success)">
+        <div class="card-header" style="margin-bottom:.875rem;padding-bottom:.875rem">
+            <h3 class="card-title">
+                <i class="fas fa-user-tie"></i> Import Teacher / Staff from HR
+                <span class="badge badge-success" style="font-size:.7rem;margin-left:.5rem">em_employees</span>
+            </h3>
+        </div>
+        <div class="d-flex gap-1 align-center" style="margin-bottom:.875rem;flex-wrap:wrap">
+            <div class="search-box" style="flex:1;min-width:220px;margin:0">
+                <i class="fas fa-search"></i>
+                <input type="text" id="employeeSearch"
+                    placeholder="Search by name, employee code, department..."
+                    oninput="app.members.searchEmployees(this.value)">
+            </div>
+            <select id="employeeMemberType" style="width:auto;padding:.875rem">
+                <option value="Teacher">Teacher</option>
+                <option value="Staff">Staff</option>
+            </select>
+        </div>
+        <div id="employeeSearchResults" style="display:none">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Employee Code</th>
+                            <th>Full Name</th>
+                            <th>Department / Position</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeeSearchBody"></tbody>
+                </table>
+            </div>
+        </div>
+        <div id="employeeSearchEmpty" style="display:none" class="text-muted small">
+            <i class="fas fa-info-circle"></i> No employees found or all already imported.
+        </div>
+        <div id="employeeSearchSpinner" style="display:none">
             <div class="spinner" style="width:24px;height:24px;border-width:3px;margin:.5rem 0"></div>
         </div>
     </div>

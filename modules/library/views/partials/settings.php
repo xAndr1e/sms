@@ -33,7 +33,7 @@
                     <p style="margin:0"><strong>Role:</strong> <?= htmlspecialchars($userRole ?? 'Staff') ?></p>
                 </div>
                 <div class="d-flex flex-wrap gap-1 mt-2">
-                    <a href="auth/logout.php" class="btn btn-sm btn-outline btn-danger">
+                    <a href="/auth/logout.php" class="btn btn-sm btn-outline btn-danger">
                         <i class="fas fa-sign-out-alt"></i> Logout
                     </a>
                 </div>

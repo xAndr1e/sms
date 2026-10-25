@@ -1,8 +1,15 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) session_start();
 
-if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
-    header('Location: login.php');
+// 1. Check if logged in via the integrated system
+if (!isset($_SESSION['employee_id'])) {
+    header('Location: /SchoolManagement/auth/login.php'); 
+    exit;
+}
+
+// 2. Check if role is Library Staff (role_id = 20)
+if ((int)($_SESSION['role'] ?? 0) !== 20) {
+    header('Location: /SchoolManagement/index.php');
     exit;
 }
 
@@ -26,17 +33,15 @@ class LibraryPageController
 
     public function render(): void
     {
-        /* ── CSRF token (persists for the session) ── */
         if (empty($_SESSION['csrf'])) {
             $_SESSION['csrf'] = bin2hex(random_bytes(32));
         }
         $csrfToken = $_SESSION['csrf'];
 
-        /* ── Page data ── */
         $libraryName  = $this->settings->get('library_name', 'BCP School Library');
-        $userName     = $_SESSION['name']     ?? 'Librarian';
-        $userRole     = $_SESSION['role']     ?? 'Staff';
-        $userPosition = $_SESSION['position'] ?? $userRole;
+        $userName     = $_SESSION['employee_name']   ?? 'Librarian';
+        $userRole     = $_SESSION['role_name']       ?? 'Staff';
+        $userPosition = $_SESSION['unit_name']       ?? $userRole;
         $userInitial  = strtoupper(substr($userName, 0, 1));
 
         $currentDate  = date('D, M j Y');

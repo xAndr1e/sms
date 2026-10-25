@@ -60,9 +60,11 @@
         <p class="text-muted mb-2"><i class="fas fa-info-circle"></i> Shows approval decisions made by the School Directress on all department reports.</p>
         <div class="d-flex gap-1 mb-2 flex-wrap">
             <button class="btn btn-sm btn-outline" onclick="LibraryReports.filterDecisions('')">All</button>
-            <button class="btn btn-sm btn-warning"  onclick="LibraryReports.filterDecisions('Pending')"><i class="fas fa-clock"></i> Pending</button>
-            <button class="btn btn-sm btn-success"  onclick="LibraryReports.filterDecisions('Approved')"><i class="fas fa-check"></i> Approved</button>
-            <button class="btn btn-sm btn-danger"   onclick="LibraryReports.filterDecisions('Returned')"><i class="fas fa-undo"></i> Returned</button>
+            <!-- FIX: enum uses submitted / reviewed / approved / rejected -->
+            <button class="btn btn-sm btn-warning" onclick="LibraryReports.filterDecisions('submitted')"><i class="fas fa-clock"></i> Submitted</button>
+            <button class="btn btn-sm btn-info"    onclick="LibraryReports.filterDecisions('reviewed')"><i class="fas fa-search"></i> Reviewed</button>
+            <button class="btn btn-sm btn-success" onclick="LibraryReports.filterDecisions('approved')"><i class="fas fa-check"></i> Approved</button>
+            <button class="btn btn-sm btn-danger"  onclick="LibraryReports.filterDecisions('rejected')"><i class="fas fa-times"></i> Rejected</button>
         </div>
         <div id="deanDecisions"><div class="spinner"></div></div>
     </div>
@@ -71,6 +73,18 @@
 <script>
 const LibraryReports = (() => {
     let allDecisions = [];
+
+    // Maps enum status to CSS classes, labels, and icons
+    function statusMeta(status) {
+        switch (status) {
+            case 'approved': return { cls: 'badge-success', label: 'Approved', icon: 'fa-check-circle' };
+            case 'rejected': return { cls: 'badge-danger',  label: 'Rejected', icon: 'fa-times-circle' };
+            case 'reviewed': return { cls: 'badge-info',    label: 'Reviewed', icon: 'fa-search' };
+            case 'submitted': return { cls: 'badge-warning', label: 'Submitted', icon: 'fa-clock' };
+            case 'draft':    return { cls: 'badge-info',    label: 'Draft',    icon: 'fa-pencil-alt' };
+            default:         return { cls: 'badge-info',    label: status || '—', icon: 'fa-question-circle' };
+        }
+    }
 
     async function submit() {
         const title       = document.getElementById('reportTitle').value.trim();
@@ -99,9 +113,7 @@ const LibraryReports = (() => {
                 return;
             }
             wrap.innerHTML = reports.map(r => {
-                const statusClass = r.status === 'Approved' ? 'badge-success'
-                                  : r.status === 'Returned' ? 'badge-danger'
-                                  : 'badge-warning';
+                const m = statusMeta(r.status);
                 return `
                 <div style="padding:.75rem 0;border-bottom:1px solid var(--border-color)">
                     <div class="d-flex gap-1 align-center">
@@ -109,7 +121,7 @@ const LibraryReports = (() => {
                             <div class="fw-600 small">${escH(r.title)}</div>
                             <div class="text-muted small">${escH(r.report_type_name||'')} &nbsp;·&nbsp; ${escH(r.submitted_at)}</div>
                         </div>
-                        <span class="badge ${statusClass}">${r.status}</span>
+                        <span class="badge ${m.cls}"><i class="fas ${m.icon}"></i> ${m.label}</span>
                     </div>
                 </div>`;
             }).join('');
@@ -157,12 +169,7 @@ const LibraryReports = (() => {
             </thead>
             <tbody>
             ${reports.map(r => {
-                const statusClass = r.status === 'Approved' ? 'badge-success'
-                                  : r.status === 'Returned' ? 'badge-danger'
-                                  : 'badge-warning';
-                const icon = r.status === 'Approved' ? 'fa-check-circle'
-                           : r.status === 'Returned' ? 'fa-times-circle'
-                           : 'fa-clock';
+                const m = statusMeta(r.status);
                 return `
                 <tr>
                     <td><div class="fw-600 small">${escH(r.title)}</div>
@@ -172,7 +179,7 @@ const LibraryReports = (() => {
                     <td class="small">${escH(r.department_name||'—')}</td>
                     <td class="small">${escH(r.submitted_by_name||'—')}</td>
                     <td class="small">${escH(r.submitted_at||'—')}</td>
-                    <td><span class="badge ${statusClass}"><i class="fas ${icon}"></i> ${r.status}</span></td>
+                    <td><span class="badge ${m.cls}"><i class="fas ${m.icon}"></i> ${m.label}</span></td>
                 </tr>`;
             }).join('')}
             </tbody>

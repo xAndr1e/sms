@@ -31,7 +31,7 @@ class ActivityLog
         return $stmt->fetchAll();
     }
 
-    // Recent rgr_activity_log entries
+    // Recent rgr_activity_log entries — joined to em_employees
     public function recentRegistrar(int $limit = 20): array
     {
         try {
@@ -45,7 +45,7 @@ class ActivityLog
                     CONCAT(e.first_name, ' ', e.last_name) AS user
                 FROM rgr_activity_log r
                 LEFT JOIN user_account  ua ON ua.user_id    = r.user_id
-                LEFT JOIN sms_employee  e  ON e.employee_id = ua.employee_id
+                LEFT JOIN em_employees  e  ON e.employee_id = ua.employee_id
                 ORDER BY r.created_at DESC
                 LIMIT :limit
             ");
@@ -75,7 +75,7 @@ class ActivityLog
                     'registrar' AS source
                 FROM rgr_activity_log r
                 LEFT JOIN user_account ua ON ua.user_id    = r.user_id
-                LEFT JOIN sms_employee e  ON e.employee_id = ua.employee_id
+                LEFT JOIN em_employees e  ON e.employee_id = ua.employee_id
 
                 ORDER BY created_at DESC
                 LIMIT :limit

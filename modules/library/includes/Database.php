@@ -7,8 +7,11 @@ class Database
     {
         if (self::$instance === null) {
             $dsn = sprintf(
-                'mysql:host=%s;dbname=%s;charset=%s',
-                DB_HOST, DB_NAME, DB_CHARSET
+                'mysql:host=%s;port=%s;dbname=%s;charset=%s',
+                DB_HOST,
+                defined('DB_PORT') ? DB_PORT : '3306',
+                DB_NAME,
+                DB_CHARSET
             );
             try {
                 self::$instance = new PDO($dsn, DB_USER, DB_PASS, [
@@ -20,7 +23,7 @@ class Database
                 error_log('[Database] ' . $e->getMessage());
                 http_response_code(500);
                 header('Content-Type: application/json');
-                echo json_encode(['error' => 'Database connection failed. Check config.php.']);
+                echo json_encode(['error' => 'Database connection failed: ' . $e->getMessage()]);
                 exit;
             }
         }

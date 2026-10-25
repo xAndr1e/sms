@@ -1,22 +1,26 @@
 <?php
 // auth/login.php
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
 include "../database/db.php";
 
-$db   = new Database();
-$conn = $db->getConnection();
-
 session_start();
-
 header('Content-Type: application/json');
 
 define('MAX_ATTEMPTS', 3);
 define('LOCKOUT_TIME', 60); // 60 seconds lockout
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $employeeid = trim($_POST['employee_id']);
-    $password   = $_POST['password'];
+    $employeeid = trim($_POST['employee_id'] ?? '');
+    $password   = $_POST['password'] ?? '';
 
-    $ip  = $_SERVER['REMOTE_ADDR'];
+    if (!$employeeid || !$password) {
+        echo json_encode(['success' => false, 'message' => 'Employee ID and Password are required.']);
+        exit();
+    }
+
+    $ip  = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
     $key = 'login_attempts_' . $ip . '_' . $employeeid;
 
     if (!isset($_SESSION[$key])) {
@@ -44,8 +48,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 
-    // ── Authentication ────────────────────────────────────────────────────────
-    $stmt = $conn->prepare("
+    try {
+        $db   = new Database();
+        $conn = $db->getConnection();
+
+        $stmt = $conn->prepare("
             SELECT
                 ua.user_id,
                 ua.employee_id,
@@ -60,23 +67,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 d.department_name,
                 u.unit_name
             FROM user_account ua
-            INNER JOIN em_employees e
-                ON e.employee_id = ua.employee_id
-            LEFT JOIN em_roles r
-                ON r.role_id = e.role_id
-            LEFT JOIN em_departments d
-                ON d.department_id = e.department_id
-            LEFT JOIN em_units u
-                ON u.unit_id = e.unit_id
+            INNER JOIN em_employees e ON e.employee_id = ua.employee_id
+            LEFT JOIN em_roles r ON r.role_id = e.role_id
+            LEFT JOIN em_departments d ON d.department_id = e.department_id
+            LEFT JOIN em_units u ON u.unit_id = e.unit_id
             WHERE ua.employee_id = :employeeid
             LIMIT 1
         ");
 
-        $stmt->execute([
-            ':employeeid' => $employeeid
-        ]);
-
+        $stmt->execute([':employeeid' => $employeeid]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    } catch (Exception $e) {
+        echo json_encode(['success' => false, 'message' => 'Query Error: ' . $e->getMessage()]);
+        exit();
+    }
 
     if ($user && password_verify($password, $user['password'])) {
         // ── Success: clear attempt tracking & build session ───────────────────
@@ -85,9 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         session_regenerate_id(true);
 
         $_SESSION['employee_id']     = $user['employee_id'];
-        $_SESSION['employee_name']   = trim(
-            $user['first_name'] . ' ' . $user['last_name']
-        );
+        $_SESSION['employee_name']   = trim($user['first_name'] . ' ' . $user['last_name']);
         $_SESSION['role']            = (int) $user['role'];
         $_SESSION['role_name']       = $user['role_name'];
         $_SESSION['department_id']   = $user['department'];
@@ -96,21 +99,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['unit_name']       = $user['unit_name'];
 
         $redirectMap = [
-        14 => 'modules/school-directress/index.php',
-        15 => 'modules/guidance/index.php',
-        16 => 'modules/registrar/',
-        17 => 'modules/enrollment/index.php',
-        18 => 'modules/monitoring/index.php',
-        19 => 'modules/clinic/index.php',
-        20 => 'modules/library/index.php',
-        21 => 'modules/laboratory/',
-        22 => 'modules/college-coor/index.php',
-    ];
+            14 => '/SchoolManagement/modules/school-directress/index.php',
+            15 => '/SchoolManagement/modules/guidance/index.php',
+            16 => '/SchoolManagement/modules/registrar/',
+            17 => '/SchoolManagement/modules/enrollment/index.php',
+            18 => '/SchoolManagement/modules/monitoring/index.php',
+            19 => '/SchoolManagement/modules/clinic/index.php',
+            20 => '/SchoolManagement/modules/library/index.php', // Library
+            21 => '/SchoolManagement/modules/laboratory/',
+            22 => '/SchoolManagement/modules/college-coor/index.php',
+        ];
 
         $role = (int) $user['role'];
 
         if (!isset($redirectMap[$role])) {
-            echo json_encode(['success' => false, 'locked' => false, 'message' => 'Invalid role.']);
+            echo json_encode(['success' => false, 'message' => 'Invalid role.']);
             exit();
         }
 
@@ -132,7 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'success'           => false,
                 'locked'            => true,
                 'remaining_seconds' => (int) LOCKOUT_TIME,
-                'message'           => 'Too many failed attempts. Account locked for 15 minutes.',
+                'message'           => 'Too many failed attempts. Account locked.',
             ]);
         } else {
             echo json_encode([

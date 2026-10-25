@@ -21,8 +21,13 @@ header('X-Content-Type-Options: nosniff');
 
 /* ── 1. AUTH GUARD ─────────────────────────────────────────── */
 if (session_status() === PHP_SESSION_NONE) session_start();
-if (empty($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+if (empty($_SESSION['employee_id'])) {
     Response::error('Unauthorized.', 401);
+}
+
+$allowedRoles = [3, 14, 20];
+if (!in_array((int)$_SESSION['role'], $allowedRoles, true)) {
+    Response::error('Forbidden.', 403);
 }
 
 /* ── 2. CSRF GUARD ─────────────────────────────────────────── */
@@ -67,6 +72,8 @@ $routes = [
     'delete_borrower'     => BorrowersApiController::class,
     'search_students'     => BorrowersApiController::class,
     'import_student'      => BorrowersApiController::class,
+    'search_employees'    => BorrowersApiController::class,
+    'import_employee'     => BorrowersApiController::class,
 
     'get_transactions'    => TransactionsApiController::class,
     'borrow_book'         => TransactionsApiController::class,
@@ -74,7 +81,7 @@ $routes = [
     'get_returnable'      => TransactionsApiController::class,
     'report_lost'         => TransactionsApiController::class,
     'get_lost_books'      => TransactionsApiController::class,
-    'remove_lost_book'    => TransactionsApiController::class,   // ← NEW
+    'remove_lost_book'    => TransactionsApiController::class,
 
     'get_stats'              => DashboardApiController::class,
     'get_report'             => DashboardApiController::class,

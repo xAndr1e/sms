@@ -1,13 +1,27 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-$_SESSION = [];
-if (ini_get('session.use_cookies')) {
-    $p = session_get_cookie_params();
+// 1. Clear all session variables
+$_SESSION = array();
+
+// 2. Kill the session cookie
+if (ini_get("session.use_cookies")) {
+    $params = session_get_cookie_params();
     setcookie(session_name(), '', time() - 42000,
-        $p['path'], $p['domain'], $p['secure'], $p['httponly']
+        $params["path"], $params["domain"],
+        $params["secure"], $params["httponly"]
     );
 }
+
+// 3. Destroy the session
 session_destroy();
-header('Location: ../login.php');
-exit;
+
+// 4. Prevent caching
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Pragma: no-cache");
+
+// 5. Redirect to the MAIN index page (which holds the HTML login form)
+header('Location: /SchoolManagement/index.php');
+exit();

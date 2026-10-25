@@ -182,7 +182,8 @@ $userInitial = strtoupper(substr($userName ?? 'L', 0, 1));
         <li><a href="#"><i class="fa-solid fa-lock"></i> Change Password</a></li>
         <li class="divider"></li>
         <li>
-            <a href="auth/logout.php" class="signout-link">
+            <!-- EXACT PATH TO LOGOUT FILE -->
+            <a href="/SchoolManagement/modules/library/auth/logout.php" class="signout-link">
                 <i class="fa-solid fa-right-from-bracket"></i> Sign Out
             </a>
         </li>

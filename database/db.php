@@ -2,7 +2,6 @@
 
 class Database
 {
-    // Railway will provide these, otherwise they fall back to your local setup
     private $host;
     private $port;
     private $db;
@@ -12,36 +11,29 @@ class Database
 
     public function __construct()
     {
-        $configFile = dirname(__DIR__, 2) . '/db_config.php';
+        // Look for db_config.php inside the SchoolManagement folder
+        $configFile = dirname(__DIR__) . '/db_config.php';
 
         if (file_exists($configFile)) {
             $config = require $configFile;
-
             $this->host = $config['host'];
             $this->port = $config['port'];
             $this->db   = $config['database'];
             $this->user = $config['username'];
             $this->pass = $config['password'];
         } else {
-            // Local development configuration
-            $this->host = "localhost";
-            $this->port = "3306";
-            $this->db   = "bcp";
-            $this->user = "root";
-            $this->pass = "";
+            // If the config is missing, output a clear JSON error
+            die(json_encode(['success' => false, 'message' => 'Configuration file missing. Looked at: ' . $configFile]));
         }
 
         try {
-            // Added port mapping and upgraded charset to utf8mb4 (standard for modern MySQL)
             $dsn = "mysql:host={$this->host};port={$this->port};dbname={$this->db};charset=utf8mb4";
-
             $this->conn = new PDO($dsn, $this->user, $this->pass);
             $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-            // Forces PDO to return rows as associative arrays by default
             $this->conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            die("DB Connection failed: " . $e->getMessage());
+            // Output the exact database error if connection fails
+            die(json_encode(['success' => false, 'message' => 'Database Connection Error: ' . $e->getMessage()]));
         }
     }
     

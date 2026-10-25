@@ -1,10 +1,11 @@
 'use strict';
 class MembersController {
     #api; #ui;
-    #pager           = new Paginator(10);
-    #searchTerm      = '';
-    #debounceId      = null;
-    #studentDebounce = null;
+    #pager              = new Paginator(10);
+    #searchTerm         = '';
+    #debounceId         = null;
+    #studentDebounce    = null;
+    #employeeDebounce   = null;
 
     constructor(api, ui) { this.#api = api; this.#ui = ui; }
 
@@ -59,6 +60,7 @@ class MembersController {
     filter()        { this.#pager.reset(); this.load(); }
     changePage(dir) { this.#pager.move(dir); this.load(); }
 
+    // ── Students ─────────────────────────────────────────────
     searchStudents(value) {
         const query   = (value ?? '').trim();
         const results = document.getElementById('studentSearchResults');
@@ -93,10 +95,13 @@ class MembersController {
                     <tr>
                         <td><strong>${this.#ui.escH(String(s.student_number))}</strong></td>
                         <td>${this.#ui.escH(s.full_name)}</td>
-                        <td><span class="genre-pill">${this.#ui.escH(s.course ?? '—')}</span></td>
+                        <td>
+                            <span class="genre-pill">${this.#ui.escH(s.course_code ?? '—')}</span>
+                            ${s.year_level ? `<div class="text-muted small">Year ${this.#ui.escH(String(s.year_level))}${s.section_code ? ' · ' + this.#ui.escH(s.section_code) : ''}</div>` : ''}
+                        </td>
                         <td>
                             <button class="btn btn-sm btn-success"
-                                onclick="app.members.importStudent(${s.student_number}, '${this.#ui.escH(s.full_name).replace(/'/g,"\\'")}')">
+                                onclick="app.members.importStudent('${this.#ui.escH(String(s.student_number)).replace(/'/g,"\\'")}', '${this.#ui.escH(s.full_name).replace(/'/g,"\\'")}')">
                                 <i class="fas fa-plus"></i> Import
                             </button>
                         </td>
@@ -122,7 +127,7 @@ class MembersController {
         );
         if (!ok) return;
 
-        const res = await this.#api.post('import_student', { student_number: studentNumber });
+        const res = await this.#api.post('import_student', { student_number: String(studentNumber) });
         if (res.error) { this.#ui.showNotif(res.error, 'error'); return; }
 
         this.#ui.showNotif(res.message, 'success');
@@ -131,6 +136,92 @@ class MembersController {
         if (searchEl) searchEl.value = '';
         document.getElementById('studentSearchResults').style.display = 'none';
         document.getElementById('studentSearchEmpty').style.display   = 'none';
+
+        this.load();
+        app.dashboard.load();
+    }
+
+    // ── Employees ────────────────────────────────────────────
+    searchEmployees(value) {
+        const query   = (value ?? '').trim();
+        const results = document.getElementById('employeeSearchResults');
+        const empty   = document.getElementById('employeeSearchEmpty');
+        const spinner = document.getElementById('employeeSearchSpinner');
+
+        if (query.length < 2) {
+            results.style.display = 'none';
+            empty.style.display   = 'none';
+            spinner.style.display = 'none';
+            return;
+        }
+
+        clearTimeout(this.#employeeDebounce);
+        this.#employeeDebounce = setTimeout(async () => {
+            spinner.style.display = 'block';
+            results.style.display = 'none';
+            empty.style.display   = 'none';
+
+            try {
+                const data      = await this.#api.get({ action: 'search_employees', search: query, limit: 15 });
+                const employees = data.employees ?? [];
+
+                spinner.style.display = 'none';
+
+                if (!employees.length) {
+                    empty.style.display = 'block';
+                    return;
+                }
+
+                document.getElementById('employeeSearchBody').innerHTML = employees.map(e => `
+                    <tr>
+                        <td><strong>${this.#ui.escH(String(e.employee_code ?? e.employee_id))}</strong></td>
+                        <td>${this.#ui.escH(e.full_name)}</td>
+                        <td>
+                            <span class="genre-pill">${this.#ui.escH(e.department_name ?? '—')}</span>
+                            <div class="text-muted small">${this.#ui.escH(e.position_name ?? '—')}</div>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-success"
+                                onclick="app.members.importEmployee(${e.employee_id})">
+                                <i class="fas fa-plus"></i> Import
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                results.style.display = '';
+
+            } catch(e) {
+                spinner.style.display = 'none';
+                empty.style.display   = 'block';
+            }
+        }, 350);
+    }
+
+    async importEmployee(employeeId) {
+        const memberType = document.getElementById('employeeMemberType').value;
+
+        const ok = await this.#ui.confirm(
+            `Import this employee as a <strong>${memberType}</strong> library member?`,
+            'Import Employee',
+            'Import',
+            'Cancel',
+            'success'
+        );
+        if (!ok) return;
+
+        const res = await this.#api.post('import_employee', {
+            employee_id: employeeId,
+            member_type: memberType
+        });
+        if (res.error) { this.#ui.showNotif(res.error, 'error'); return; }
+
+        this.#ui.showNotif(res.message, 'success');
+
+        const searchEl = document.getElementById('employeeSearch');
+        if (searchEl) searchEl.value = '';
+        document.getElementById('employeeSearchResults').style.display = 'none';
+        document.getElementById('employeeSearchEmpty').style.display   = 'none';
 
         this.load();
         app.dashboard.load();

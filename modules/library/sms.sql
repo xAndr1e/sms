@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Oct 16, 2026 at 10:17 AM
+-- Generation Time: Oct 17, 2026 at 07:23 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -93,7 +93,9 @@ INSERT INTO `lbr_activity_log` (`id`, `action`, `details`, `user`, `created_at`)
 (51, 'Settings Updated', 'Library settings updated', 'Librarian', '2026-10-16 08:13:17'),
 (52, 'Settings Updated', 'Library settings updated', 'Librarian', '2026-10-16 08:13:17'),
 (53, 'Settings Updated', 'Library settings updated', 'Librarian', '2026-10-16 08:13:17'),
-(54, 'Settings Updated', 'Library settings updated', 'Librarian', '2026-10-16 08:13:26');
+(54, 'Settings Updated', 'Library settings updated', 'Librarian', '2026-10-16 08:13:26'),
+(55, 'Settings Updated', 'Library settings updated', 'Librarian', '2026-10-16 14:34:03'),
+(56, 'Settings Updated', 'Library settings updated', 'Librarian', '2026-10-16 14:34:14');
 
 -- --------------------------------------------------------
 
@@ -532,7 +534,7 @@ ALTER TABLE `user_account`
 -- AUTO_INCREMENT for table `lbr_activity_log`
 --
 ALTER TABLE `lbr_activity_log`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=55;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=57;
 
 --
 -- AUTO_INCREMENT for table `lbr_books`
@@ -574,7 +576,7 @@ ALTER TABLE `lbr_reminders`
 -- AUTO_INCREMENT for table `lbr_settings`
 --
 ALTER TABLE `lbr_settings`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=96;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=102;
 
 --
 -- AUTO_INCREMENT for table `lbr_transactions`

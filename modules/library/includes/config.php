@@ -1,11 +1,13 @@
 <?php
+// Hardcoded connection to the integrated database
 define('DB_HOST',    'localhost');
-define('DB_USER',    'root');
-define('DB_PASS',    '');
-define('DB_NAME',    'sms');
+define('DB_PORT',    '3306');
+define('DB_USER',    'payr_bestlink');
+define('DB_PASS',    '12345');
+define('DB_NAME',    'payr_bcp');
 define('DB_CHARSET', 'utf8mb4');
 
-define('UPLOAD_DIR', __DIR__ . '/../uploads/covers/');
+define('UPLOAD_DIR', __DIR__ . '/../../uploads/covers/');
 define('UPLOAD_URL', 'uploads/covers/');
 
 spl_autoload_register(function (string $class): void {
