@@ -1245,8 +1245,8 @@ switch ($segments[0] ?? '') {
 
 
     case 'lab2-borrow':
-        require_once __DIR__ . '/app/controllers/Itlab2BorrowController.php';
-        $controller = new Itlab2BorrowController();
+        require_once __DIR__ . '/app/controllers/ItLab2BorrowController.php';
+        $controller = new ItLab2BorrowController();
 
         if (!isset($segments[1])) {
             $controller->index();
