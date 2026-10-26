@@ -24,11 +24,11 @@ class Database
             $this->pass = $config['password'];
         } else {
             // Local development configuration
-            $this->host = "64.235.61.128";            
+            $this->host = "localhost";            
             $this->port = "3306";
-            $this->db   = "payr_bcp";
-            $this->user = "payr_bestlink";
-            $this->pass = "12345";
+            $this->db   = "bcp";
+            $this->user = "root";
+            $this->pass = "";
         }
 
         try {
