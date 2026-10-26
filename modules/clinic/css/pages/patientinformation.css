@@ -1,8 +1,8 @@
 
 /* Modern CSS Styling */
 .module-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    background: linear-gradient(135deg, #eff1f1 100%, #eff1f1 100%);
+    color: rgb(7, 7, 7);
     padding: 20px;
     border-radius: 10px 10px 0 0;
     margin-bottom: 20px;
@@ -211,8 +211,8 @@
 }
 
 .data-table th {
-    background: #343a40;
-    color: white;
+    background: #eceff0;
+    color: rgb(12, 11, 11);
     padding: 12px;
     text-align: left;
     font-weight: 600;

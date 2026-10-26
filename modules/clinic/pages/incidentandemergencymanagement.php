@@ -176,7 +176,7 @@ if (!$allStudents) $allStudents = [];
 </div>
 
 <style>
-.gp-modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 9999; display: flex; align-items: center; justify-content: center; }
+.gp-modal { position: fixed; inset: 0; background: rgba(244, 243, 243, 0.45); z-index: 9999; display: flex; align-items: center; justify-content: center; }
 .gp-modal-box { background: #fff; border-radius: 10px; padding: 20px; width: 640px; max-width: 95vw; max-height: 90vh; overflow-y: auto; }
 .gp-modal-box h3 { margin-top: 0; color: #495057; }
 .gp-preview { background: #f8f9fa; border-radius: 8px; padding: 14px; font-size: 12px; white-space: pre-wrap; border-left: 4px solid #667eea; }

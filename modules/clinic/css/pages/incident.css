@@ -410,8 +410,8 @@
   }
 
   thead th {
-    background: var(--navy);
-    color: white;
+   background:var(--color3);
+    color: rgb(249, 247, 247);
     padding: 11px 12px;
     text-align: left;
     font-weight: 500;

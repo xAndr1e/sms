@@ -1084,7 +1084,7 @@ document.getElementById('modalCloseBtn2').addEventListener('click', closeModal);
 document.getElementById('auditModalBackdrop').addEventListener('click', closeModal);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); },
     { signal: window.__pageAbort && window.__pageAbort.signal });   // nawawala pag lumipat ng module
-
+                    
 // ── Print / Save as PDF ──────────────────────────────────────────────────────
 document.getElementById('modalPrintBtn').addEventListener('click', function () {
     const body  = document.getElementById('modalBody').innerHTML;
