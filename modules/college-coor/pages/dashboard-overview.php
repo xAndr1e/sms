@@ -78,7 +78,7 @@ $addCompletedNotification = function (array $event, DateTime $eventDateTime, ?Da
         'date' => $eventDateStr,
         'day' => $eventDateTime->format('j'),
         'priority' => 'normal',
-        'icon' => 'âœ…',
+        'icon' => '...',
         'badgeClass' => 'bg-secondary',
         'remaining' => 'Completed',
         'startTime' => $eventDateTime->format('g:i A'),
@@ -143,15 +143,15 @@ foreach ($calendarEventsData as $event) {
     // Automatic priority classification (based on minutes until start)
     if ($totalMinutes <= 48 * 60) {
         $priority   = 'urgent';
-        $icon       = 'ðŸ”´';
+        $icon       = '...';
         $badgeClass = 'bg-danger';
     } elseif ($totalMinutes <= 72 * 60) {
         $priority   = 'high';
-        $icon       = 'ðŸŸ ';
+        $icon       = '...';
         $badgeClass = 'bg-warning text-dark';
     } else {
         $priority   = 'normal';
-        $icon       = 'ðŸŸ¢';
+        $icon       = '...';
         $badgeClass = 'bg-success';
     }
 
@@ -414,7 +414,7 @@ $chartDataJson = json_encode([
         </section>
 
         <!-- Activities Modal -->
-        <div id="activitiesModal" class="activities-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div id="activitiesModal" class="activities-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 99999; align-items: center; justify-content: center;">
             <div style="background: white; border-radius: 8px; padding: 30px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative;">
                 <button onclick="closeActivitiesModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 24px; cursor: pointer; color: #6b7280;">&times;</button>
                 

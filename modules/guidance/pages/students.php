@@ -155,12 +155,6 @@ function std_status_badge_class($status) {
                 <option value="Closed" <?= $filters['status'] === 'Closed' ? 'selected' : '' ?>>Closed</option>
             </select>
         </div>
-
-        <div class="std-toolbar__actions">
-            <button type="button" class="std-btn std-btn--outline" id="stdExportBtn">
-                <i class="fa fa-download"></i> Export
-            </button>
-        </div>
     </div>
 
     <!-- Student list -->

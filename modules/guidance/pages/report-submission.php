@@ -1,21 +1,19 @@
 <?php
     include_once __DIR__ . '/../../../auth/session.php';
-    include __DIR__ . '/../classes/Report.php';
-    include __DIR__ . '/../classes/Department.php';
-    include __DIR__ . '/../classes/User.php';
+    include_once __DIR__ . '/../classes/Report.php';
+    include_once __DIR__ . '/../classes/Department.php';
+    include_once __DIR__ . '/../classes/User.php';
 
     /*User Class*/
     $userClass = new User();
     $userInfo = $userClass->userSession();
-    $isDirectress = ($userInfo['role_id'] === 'School Directress');
+    $isDirectress = ($userInfo['role'] === 'School Directress');
 
     /*Report Class*/
     $reportClass = new Report();
     $myDepartmentId = (int) ($_SESSION['department_id'] ?? 0);
-    $reportTypes = $reportClass->getReportTypesByDepartment($myDepartmentId);
-
-    $listDepartmentId = $isDirectress ? null : $myDepartmentId;
-    $reports = $reportClass->getReports($listDepartmentId);
+    $reportTypes = $reportClass->getReportTypesByDepartment($myDepartmentId);       // create form
+    $typeNames   = $reportClass->getReportTypeNames($isDirectress ? null : $myDepartmentId); // type filter
 
     /*Department Class*/
     $departmentClass = new Department();
@@ -31,84 +29,107 @@
 ?>
 
 <div class="module-header">
-    <h1>Report Submissions & Management</h1>
-    <p>Create, submit, and manage reports directly within the system.</p>
+    <h1>Report Submission & Management</h1>
+    <p>Monitor submissions, review reporting activity, and manage departmental reports.</p>
 </div>
 
 <div class="module-content">
     <div class="rsm-page" data-is-directress="<?= $isDirectress ? '1' : '0' ?>">
 
-        <div class="rsm-list-header">
-            <h3>Report List</h3>
-            <div class="rsm-header-actions">
-                <div class="rsm-filters">
-                    <?php if ($isDirectress) : ?>
-                        <select id="rsm-filter" class="rsm-select">
-                            <option value="">All Departments</option>
-                            <?php foreach ($departments as $dept) : ?>
-                                <option value="<?= htmlspecialchars($dept['department_id']) ?>">
-                                    <?= htmlspecialchars($dept['department_name']) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    <?php endif; ?>
+        <!-- ── Summary cards (counts come from the database) ── -->
+
+        <!-- ── Actions + filters (one panel) ── -->
+        <section class="rsm-panel rsm-control-panel" aria-label="Report filters">
+            <div class="rsm-toolbar">
+                <div>
+                    <h2>Report list</h2>
+                    <p>Filters also update the charts above.</p>
+                </div>
+                <button type="button" id="rsm-open-modal" class="rsm-add-btn">+ Create report</button>
+            </div>
+
+            <div class="rsm-filters">
+                <label class="rsm-search-wrap">
+                    <span class="rsm-sr-only">Search reports</span>
+                    <input class="rsm-search" id="rsm-search" type="search" placeholder="Search title, submitter or report ID" autocomplete="off">
+                </label>
+
+                <?php if ($isDirectress) : ?>
+                <label class="rsm-field">
+                    <span class="rsm-sr-only">Filter by department</span>
+                    <select id="rsm-filter" class="rsm-select">
+                        <option value="">All departments</option>
+                        <?php foreach ($departments as $dept) : ?>
+                            <option value="<?= htmlspecialchars($dept['department_id']) ?>">
+                                <?= htmlspecialchars($dept['department_name']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <?php endif; ?>
+
+                <label class="rsm-field">
+                    <span class="rsm-sr-only">Filter by report type</span>
+                    <select id="rsm-type-filter" class="rsm-select">
+                        <option value="">All report types</option>
+                        <?php foreach ($typeNames as $typeName) : ?>
+                            <option value="<?= htmlspecialchars($typeName) ?>"><?= htmlspecialchars($typeName) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+
+                <label class="rsm-field">
+                    <span class="rsm-sr-only">Filter by status</span>
                     <select id="rsm-status-filter" class="rsm-select">
-                        <option value="">All Statuses</option>
+                        <option value="">All statuses</option>
                         <?php foreach ($statusLabels as $value => $label) : ?>
                             <option value="<?= htmlspecialchars($value) ?>"><?= htmlspecialchars($label) ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <input class="rsm-search" id="rsm-search" type="search" placeholder="Search by title or submitter">
-                </div>
-                <button type="button" id="rsm-open-modal" class="rsm-add-btn">+ Create Report</button>
+                </label>
+
+                <label class="rsm-field rsm-date-field">
+                    <span class="rsm-date-label">Submitted from</span>
+                    <input type="date" id="rsm-date-from" class="rsm-select">
+                </label>
+                <label class="rsm-field rsm-date-field">
+                    <span class="rsm-date-label">Submitted to</span>
+                    <input type="date" id="rsm-date-to" class="rsm-select">
+                </label>
+
+                <button type="button" id="rsm-clear-filters" class="rsm-btn-cancel">Clear filters</button>
             </div>
-        </div>
+        </section>
 
-        <div class="rsm-list">
-            <div class="rsm-table-wrapper">
-                <table class="rsm-table">
-                    <thead>
-                        <tr>
-                            <th>Report ID</th>
-                            <th>Title</th>
-                            <th>Type</th>
-                            <th>Department</th>
-                            <th>Submitted By</th>
-                            <th>Status</th>
-                            <th>Submitted At</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <?php if (!empty($reports)) : ?>
-                            <?php foreach ($reports as $report) : ?>
-                                <tr>
-                                    <td><?= htmlspecialchars($report['report_id']) ?></td>
-                                    <td><?= htmlspecialchars($report['title']) ?></td>
-                                    <td><?= htmlspecialchars($report['report_type'] ?? 'N/A') ?></td>
-                                    <td><?= htmlspecialchars($report['department_name'] ?? 'N/A') ?></td>
-                                    <td><?= htmlspecialchars($report['submitted_by'] ?? 'N/A') ?></td>
-                                    <td>
-                                        <span class="rsm-status rsm-status-<?= htmlspecialchars($report['status']) ?>">
-                                            <?= htmlspecialchars($statusLabels[$report['status']] ?? $report['status']) ?>
-                                        </span>
-                                    </td>
-                                    <td><?= htmlspecialchars($report['submitted_at'] ?? 'N/A') ?></td>
-                                    <td class="rsm-actions-cell">
-                                        <button type="button" class="rsm-btn-view rsm-view-report" data-report-id="<?= htmlspecialchars($report['report_id']) ?>">View</button>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php else : ?>
-                            <tr class="rsm-no-data">
-                                <td colspan="8">No reports found.</td>
+        <!-- ── Results: report list (separate from the controls) ── -->
+        <section class="rsm-results" aria-label="Reports">
+            <div class="rsm-list">
+                <div class="rsm-table-wrapper">
+                    <table class="rsm-table">
+                        <thead>
+                            <tr>
+                                <th>Report ID</th>
+                                <th>Title</th>
+                                <th>Type</th>
+                                <th>Department</th>
+                                <th>Submitted By</th>
+                                <th>Status</th>
+                                <th>Submitted At</th>
+                                <th>Actions</th>
                             </tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="8" class="rsm-muted">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
-        </div>
+
+            <div class="rsm-footer">
+                <span class="rsm-showing" id="rsm-showing"></span>
+                <div class="rsm-page-nav" id="rsm-page-nav"></div>
+            </div>
+        </section>
 
         <!-- Create / Submit Report Modal -->
         <div class="rsm-modal-overlay" id="rsm-modal-overlay">
@@ -119,11 +140,11 @@
                 </div>
 
                 <div class="rsm-modal-body">
-                    <form id="report-form" class="rsm-form" data-skip>
+                    <form id="report-form" class="rsm-form" enctype="multipart/form-data" data-skip>
 
                         <div class="rsm-form-group">
                             <label for="report-title">Title</label>
-                            <input type="text" id="report-title" name="title" placeholder="Enter report title" required>
+                            <input type="text" id="report-title" name="title" maxlength="255" placeholder="Enter report title" required>
                         </div>
 
                         <div class="rsm-form-group">
@@ -139,23 +160,26 @@
                         </div>
 
                         <div class="rsm-form-group">
-                            <label for="report-summary">Summary</label>
-                            <textarea id="report-summary" name="summary" rows="3" placeholder="Give a brief overview of the report" required></textarea>
+                            <label for="report-description">Description <span class="rsm-optional">(optional)</span></label>
+                            <textarea id="report-description" name="description" rows="3" maxlength="5000" placeholder="A short note about this report"></textarea>
                         </div>
 
+                        <!-- The report itself: an uploaded file -->
                         <div class="rsm-form-group">
-                            <label for="report-findings">Findings</label>
-                            <textarea id="report-findings" name="findings" rows="4" placeholder="What was observed or discovered"></textarea>
-                        </div>
-
-                        <div class="rsm-form-group">
-                            <label for="report-recommendations">Recommendations</label>
-                            <textarea id="report-recommendations" name="recommendations" rows="4" placeholder="What actions are being recommended"></textarea>
+                            <span class="rsm-field-label">Report file <span class="rsm-req" aria-hidden="true">*</span></span>
+                            <div class="rsm-file-picker">
+                                <input type="file" id="report-attachment" name="attachment" class="rsm-file-input"
+                                       accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
+                                <label for="report-attachment" class="rsm-file-btn">Choose file</label>
+                                <span id="rsm-file-name" class="rsm-file-name">No file chosen</span>
+                                <button type="button" id="rsm-file-clear" class="rsm-file-clear" aria-label="Remove selected file" hidden>&times;</button>
+                            </div>
+                            <small class="rsm-file-hint">Required to submit. PDF, Word, Excel, JPG or PNG &middot; up to 10 MB. PDFs and images open inside the system.</small>
                         </div>
 
                         <input type="hidden" id="report-id" name="report_id" value="">
 
-                        <div id="report-form-error" class="rsm-file-error" style="display:none;"></div>
+                        <div id="report-form-error" class="rsm-file-error" role="alert" hidden></div>
 
                         <div class="rsm-actions">
                             <button type="submit" id="submit-btn" class="rsm-btn-submit">Submit Report</button>
@@ -181,15 +205,15 @@
             </div>
         </div>
 
-        <!-- PDF Viewer Modal -->
+        <!-- File Viewer Modal (report files open here) -->
         <div class="rsm-modal-overlay" id="rsm-pdf-modal-overlay">
             <div class="rsm-modal rsm-modal-lg" role="dialog" aria-modal="true" aria-labelledby="rsm-pdf-modal-title">
                 <div class="rsm-modal-header">
-                    <h3 id="rsm-pdf-modal-title">Report PDF</h3>
+                    <h3 id="rsm-pdf-modal-title">Report file</h3>
                     <button type="button" class="rsm-modal-close" id="rsm-pdf-modal-close" aria-label="Close">&times;</button>
                 </div>
                 <div class="rsm-modal-body rsm-pdf-body">
-                    <iframe id="rsm-pdf-frame" class="rsm-pdf-frame" src="" title="Report PDF"></iframe>
+                    <iframe id="rsm-pdf-frame" class="rsm-pdf-frame" src="" title="Report file"></iframe>
                 </div>
             </div>
         </div>
